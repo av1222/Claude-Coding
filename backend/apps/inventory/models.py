@@ -9,6 +9,7 @@ from django.db import models
 class InventoryItem(models.Model):
     sku = models.CharField(max_length=64, unique=True)
     name = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
     unit = models.CharField(max_length=20, default="pcs")
     reorder_level = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
 
