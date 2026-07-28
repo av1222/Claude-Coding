@@ -2,6 +2,7 @@ services:
   - type: web
     name: crm-backend
     runtime: python
+    plan: free # cold-starts after 15min idle; upgrade to `starter` later if that's annoying
     rootDir: backend
     buildCommand: ./build.sh
     startCommand: gunicorn config.wsgi --log-file -
@@ -11,9 +12,7 @@ services:
       - key: DEBUG
         value: "False"
       - key: DATABASE_URL
-        fromDatabase:
-          name: crm-db
-          property: connectionString
+        sync: false # set manually to your free Neon (neon.tech) connection string — see docs/deployment.md
       - key: ALLOWED_HOSTS
         sync: false # set to the Render service's hostname once known
       - key: CORS_ALLOWED_ORIGINS
@@ -21,14 +20,10 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         sync: false
 
-  - type: cron
-    name: crm-sheets-sync
-    runtime: python
-    rootDir: backend
-    schedule: "0 2 * * *" # nightly, 2am IST-ish — adjust to taste
-    buildCommand: ./build.sh
-    startCommand: python manage.py sync_stock_to_sheets
-
-databases:
-  - name: crm-db
-    plan: basic-256mb
+# No `databases:` block and no cron `service` here on purpose — Render's own
+# Postgres and cron jobs are both paid (the Postgres "basic-256mb" tier is
+# ~$7/mo and cron jobs carry a $1/mo minimum even idle). Use a free Neon
+# Postgres instead (see docs/deployment.md) and trigger the Sheets sync
+# manually via the "Sync now" button already in the Inventory page's Owner
+# panel — add a free GitHub Actions scheduled workflow later if you want it
+# automatic without paying for a cron service.
