@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useState, FormEvent } from "react";
+import { useAuth } from "@/lib/auth-context";
+import { NavBar } from "@/components/NavBar";
+import {
+  Party,
+  BankAccount,
+  Payment,
+  AgingRow,
+  fetchParties,
+  fetchBankAccounts,
+  fetchPayments,
+  createPayment,
+  fetchAgingReport,
+  ApiError,
+} from "@/lib/api";
+
+export default function PaymentsPage() {
+  const { user, loading: authLoading } = useAuth();
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [parties, setParties] = useState<Party[]>([]);
+  const [banks, setBanks] = useState<BankAccount[]>([]);
+  const [outstanding, setOutstanding] = useState<AgingRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [direction, setDirection] = useState<"in" | "out">("in");
+  const [party, setParty] = useState<number | "">("");
+  const [bankAccount, setBankAccount] = useState<number | "">("");
+  const [amount, setAmount] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [reference, setReference] = useState("");
+  const [allocateTo, setAllocateTo] = useState<number | "">("");
+
+  function load() {
+    setLoading(true);
+    Promise.all([fetchPayments(), fetchParties(), fetchBankAccounts()])
+      .then(([pay, p, b]) => {
+        setPayments(pay);
+        setParties(p);
+        setBanks(b);
+      })
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    if (user) load();
+  }, [user]);
+
+  useEffect(() => {
+    fetchAgingReport(direction === "in" ? "receivable" : "payable").then((r) =>
+      setOutstanding(r.rows.filter((row) => (party ? row.party === parties.find((p) => p.id === party)?.name : true)))
+    );
+  }, [direction, party, parties]);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (!party || !bankAccount) return;
+    try {
+      await createPayment({
+        direction,
+        party,
+        bank_account: bankAccount,
+        amount,
+        date,
+        reference,
+        allocations: allocateTo
+          ? [
+              {
+                target_type: direction === "in" ? "salesinvoice" : "purchasebill",
+                target_id: allocateTo,
+                amount,
+              },
+            ]
+          : [],
+      });
+      setAmount("");
+      setReference("");
+      setAllocateTo("");
+      load();
+    } catch (err) {
+      setError(err instanceof ApiError ? JSON.stringify(err.body) : "Failed to post payment");
+    }
+  }
+
+  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <NavBar />
+      <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">Payments</h2>
+          {loading ? (
+            <p className="text-sm text-slate-500">Loading...</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <th className="py-1">Date</th>
+                  <th className="py-1">Dir</th>
+                  <th className="py-1">Party</th>
+                  <th className="py-1 text-right">Amount</th>
+                  <th className="py-1">Ref</th>
+                </tr>
+              </thead>
+              <tbody>
+                {payments.map((p) => (
+                  <tr key={p.id} className="border-b border-slate-50">
+                    <td className="py-1">{p.date}</td>
+                    <td className="py-1 uppercase">{p.direction}</td>
+                    <td className="py-1">{p.party_name}</td>
+                    <td className="py-1 text-right font-mono">{p.amount}</td>
+                    <td className="py-1">{p.reference}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">Record Payment</h2>
+          {error && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Direction</span>
+                <select
+                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  value={direction}
+                  onChange={(e) => setDirection(e.target.value as "in" | "out")}
+                >
+                  <option value="in">Receipt (in) — from customer</option>
+                  <option value="out">Payment (out) — to vendor</option>
+                </select>
+              </label>
+              <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Date</span>
+                <input
+                  type="date"
+                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  required
+                />
+              </label>
+            </div>
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">Party</span>
+              <select
+                className="w-full rounded border border-slate-300 px-3 py-2"
+                value={party}
+                onChange={(e) => setParty(Number(e.target.value))}
+                required
+              >
+                <option value="">Select party</option>
+                {parties.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">Bank / cash account</span>
+              <select
+                className="w-full rounded border border-slate-300 px-3 py-2"
+                value={bankAccount}
+                onChange={(e) => setBankAccount(Number(e.target.value))}
+                required
+              >
+                <option value="">Select account</option>
+                {banks.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">Amount</span>
+              <input
+                className="w-full rounded border border-slate-300 px-3 py-2"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">Reference (UTR / cheque no.)</span>
+              <input
+                className="w-full rounded border border-slate-300 px-3 py-2"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block text-slate-600">
+                Allocate against ({direction === "in" ? "invoice" : "bill"}) — optional, leave blank for
+                on-account advance
+              </span>
+              <select
+                className="w-full rounded border border-slate-300 px-3 py-2"
+                value={allocateTo}
+                onChange={(e) => setAllocateTo(Number(e.target.value))}
+              >
+                <option value="">None (on-account)</option>
+                {outstanding.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.number} — outstanding {row.outstanding}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+              Record Payment
+            </button>
+          </form>
+        </section>
+      </main>
+    </div>
+  );
+}

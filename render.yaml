@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: crm-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi --log-file -
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: crm-db
+          property: connectionString
+      - key: ALLOWED_HOSTS
+        sync: false # set to the Render service's hostname once known
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # set to the Vercel frontend URL
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+
+  - type: cron
+    name: crm-sheets-sync
+    runtime: python
+    rootDir: backend
+    schedule: "0 2 * * *" # nightly, 2am IST-ish — adjust to taste
+    buildCommand: ./build.sh
+    startCommand: python manage.py sync_stock_to_sheets
+
+databases:
+  - name: crm-db
+    plan: starter

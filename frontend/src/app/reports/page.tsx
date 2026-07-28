@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth-context";
+import { NavBar } from "@/components/NavBar";
+import {
+  StockValuation,
+  AgingReport,
+  ProfitAndLoss,
+  BalanceSheet,
+  fetchStockValuation,
+  fetchAgingReport,
+  fetchProfitAndLoss,
+  fetchBalanceSheet,
+} from "@/lib/api";
+
+export default function ReportsPage() {
+  const { user, loading: authLoading } = useAuth();
+  const [valuation, setValuation] = useState<StockValuation | null>(null);
+  const [receivables, setReceivables] = useState<AgingReport | null>(null);
+  const [payables, setPayables] = useState<AgingReport | null>(null);
+  const [pl, setPl] = useState<ProfitAndLoss | null>(null);
+  const [bs, setBs] = useState<BalanceSheet | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchStockValuation().then(setValuation);
+    fetchAgingReport("receivable").then(setReceivables);
+    fetchAgingReport("payable").then(setPayables);
+    fetchProfitAndLoss("2000-01-01", new Date().toISOString().slice(0, 10)).then(setPl);
+    fetchBalanceSheet().then(setBs);
+  }, [user]);
+
+  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <NavBar />
+      <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">Profit &amp; Loss (all-time to today)</h2>
+          {!pl ? (
+            <p className="text-sm text-slate-500">Loading...</p>
+          ) : (
+            <>
+              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Income</p>
+              {pl.income.map((row) => (
+                <div key={row.code} className="flex justify-between text-sm">
+                  <span>{row.name}</span>
+                  <span className="font-mono">{row.amount}</span>
+                </div>
+              ))}
+              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+                <span>Total income</span>
+                <span className="font-mono">{pl.income_total}</span>
+              </div>
+              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Expenses</p>
+              {pl.expenses.map((row) => (
+                <div key={row.code} className="flex justify-between text-sm">
+                  <span>{row.name}</span>
+                  <span className="font-mono">{row.amount}</span>
+                </div>
+              ))}
+              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+                <span>Total expenses</span>
+                <span className="font-mono">{pl.expense_total}</span>
+              </div>
+              <div className="flex justify-between border-t border-slate-300 pt-2 text-sm font-semibold">
+                <span>Net profit</span>
+                <span className="font-mono">{pl.net_profit}</span>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">
+            Balance Sheet (as of {bs?.as_of ?? "..."})
+            {bs && (
+              <span
+                className={`ml-2 rounded px-2 py-0.5 text-xs ${
+                  bs.balanced ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                }`}
+              >
+                {bs.balanced ? "Balanced" : "NOT balanced"}
+              </span>
+            )}
+          </h2>
+          {!bs ? (
+            <p className="text-sm text-slate-500">Loading...</p>
+          ) : (
+            <>
+              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Assets</p>
+              {bs.assets.map((row) => (
+                <div key={row.code} className="flex justify-between text-sm">
+                  <span>{row.name}</span>
+                  <span className="font-mono">{row.amount}</span>
+                </div>
+              ))}
+              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+                <span>Total assets</span>
+                <span className="font-mono">{bs.assets_total}</span>
+              </div>
+              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Liabilities</p>
+              {bs.liabilities.map((row) => (
+                <div key={row.code} className="flex justify-between text-sm">
+                  <span>{row.name}</span>
+                  <span className="font-mono">{row.amount}</span>
+                </div>
+              ))}
+              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm">
+                <span>Total liabilities</span>
+                <span className="font-mono">{bs.liabilities_total}</span>
+              </div>
+              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Equity</p>
+              {bs.equity.map((row) => (
+                <div key={row.code} className="flex justify-between text-sm">
+                  <span>{row.name}</span>
+                  <span className="font-mono">{row.amount}</span>
+                </div>
+              ))}
+              <div className="flex justify-between text-sm">
+                <span>Retained earnings</span>
+                <span className="font-mono">{bs.retained_earnings}</span>
+              </div>
+              <div className="flex justify-between border-t border-slate-300 pt-2 text-sm font-semibold">
+                <span>Total liabilities + equity</span>
+                <span className="font-mono">{bs.total_liabilities_and_equity}</span>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+          <h2 className="mb-3 font-medium text-slate-900">Stock Valuation</h2>
+          {!valuation ? (
+            <p className="text-sm text-slate-500">Loading...</p>
+          ) : (
+            <>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                    <th className="py-1">SKU</th>
+                    <th className="py-1">Name</th>
+                    <th className="py-1 text-right">Qty</th>
+                    <th className="py-1 text-right">Avg cost</th>
+                    <th className="py-1 text-right">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {valuation.items.map((item) => (
+                    <tr key={item.id} className="border-b border-slate-50">
+                      <td className="py-1">{item.sku}</td>
+                      <td className="py-1">{item.name}</td>
+                      <td className="py-1 text-right font-mono">{item.qty_on_hand}</td>
+                      <td className="py-1 text-right font-mono">{item.avg_cost}</td>
+                      <td className="py-1 text-right font-mono">{item.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-3 text-sm font-medium text-slate-700">
+                Total stock value: <span className="font-mono">{valuation.total_value}</span>
+              </p>
+            </>
+          )}
+        </section>
+
+        <AgingSection title="Receivables (customers owe us)" report={receivables} />
+        <AgingSection title="Payables (we owe vendors)" report={payables} />
+      </main>
+    </div>
+  );
+}
+
+function AgingSection({ title, report }: { title: string; report: AgingReport | null }) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-4">
+      <h2 className="mb-3 font-medium text-slate-900">{title}</h2>
+      {!report ? (
+        <p className="text-sm text-slate-500">Loading...</p>
+      ) : (
+        <>
+          <div className="mb-3 grid grid-cols-4 gap-2 text-xs">
+            {Object.entries(report.buckets).map(([bucket, amount]) => (
+              <div key={bucket} className="rounded border border-slate-200 p-2 text-center">
+                <div className="text-slate-500">{bucket}d</div>
+                <div className="font-mono text-slate-800">{amount}</div>
+              </div>
+            ))}
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-500">
+                <th className="py-1">#</th>
+                <th className="py-1">Party</th>
+                <th className="py-1 text-right">Outstanding</th>
+                <th className="py-1 text-right">Age (days)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.rows.map((row) => (
+                <tr key={row.id} className="border-b border-slate-50">
+                  <td className="py-1">{row.number}</td>
+                  <td className="py-1">{row.party}</td>
+                  <td className="py-1 text-right font-mono">{row.outstanding}</td>
+                  <td className="py-1 text-right font-mono">{row.age_days}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm font-medium text-slate-700">
+            Total outstanding: <span className="font-mono">{report.total_outstanding}</span>
+          </p>
+        </>
+      )}
+    </section>
+  );
+}

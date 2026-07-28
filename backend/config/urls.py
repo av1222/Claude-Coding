@@ -23,5 +23,10 @@ urlpatterns = [
     path('api/', include('apps.coa.urls')),
     path('api/', include('apps.parties.urls')),
     path('api/', include('apps.banking.urls')),
+    path('api/', include('apps.inventory.urls')),
+    path('api/', include('apps.purchases.urls')),
+    path('api/', include('apps.sales.urls')),
+    path('api/', include('apps.payments.urls')),
+    path('api/', include('apps.sheets_sync.urls')),
     path('api/reports/', include('apps.reports.urls')),
 ]

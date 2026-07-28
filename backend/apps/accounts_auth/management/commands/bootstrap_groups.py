@@ -11,13 +11,23 @@ ROLE_PERMISSIONS = {
         ("coa", "journalline", ["view", "add", "change"]),
         ("parties", "party", ["view", "add", "change"]),
         ("banking", "bankaccount", ["view", "add", "change"]),
+        ("purchases", "purchasebill", ["view", "add"]),
+        ("purchases", "purchasebillline", ["view", "add"]),
+        ("sales", "salesinvoice", ["view", "add"]),
+        ("sales", "salesinvoiceline", ["view", "add"]),
+        ("payments", "payment", ["view", "add"]),
+        ("payments", "paymentallocation", ["view", "add"]),
     ],
     "Sales": [
         ("parties", "party", ["view", "add", "change"]),
         ("coa", "account", ["view"]),
+        ("inventory", "inventoryitem", ["view"]),
+        ("sales", "salesinvoice", ["view", "add"]),
+        ("sales", "salesinvoiceline", ["view", "add"]),
     ],
     "Warehouse": [
-        # Populated once the inventory app has models (Phase 2).
+        ("inventory", "inventoryitem", ["view", "add", "change"]),
+        ("inventory", "stockmovement", ["view", "add"]),
     ],
 }
 

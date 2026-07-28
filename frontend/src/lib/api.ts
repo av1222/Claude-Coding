@@ -126,3 +126,297 @@ export async function postJournalEntry(payload: {
 }) {
   return api.post("/journal-entries", payload);
 }
+
+export interface Party {
+  id: number;
+  name: string;
+  party_type: "customer" | "vendor" | "both";
+  gstin: string;
+  email: string;
+  phone: string;
+  address: string;
+  ar_account: number | null;
+  ap_account: number | null;
+  is_active: boolean;
+}
+
+export async function fetchParties(): Promise<Party[]> {
+  const data = await api.get<{ results: Party[] }>("/parties");
+  return data.results;
+}
+
+export async function createParty(payload: {
+  name: string;
+  party_type: string;
+  gstin?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+}): Promise<Party> {
+  return api.post<Party>("/parties", payload);
+}
+
+export interface BankAccount {
+  id: number;
+  name: string;
+  account_number: string;
+  bank_name: string;
+  ifsc: string;
+  ledger_account: number | null;
+  is_active: boolean;
+}
+
+export async function fetchBankAccounts(): Promise<BankAccount[]> {
+  const data = await api.get<{ results: BankAccount[] }>("/bank-accounts");
+  return data.results;
+}
+
+export interface InventoryItem {
+  id: number;
+  sku: string;
+  name: string;
+  unit: string;
+  reorder_level: string;
+  qty_on_hand: string;
+  avg_cost: string;
+  is_active: boolean;
+}
+
+export async function fetchInventoryItems(): Promise<InventoryItem[]> {
+  const data = await api.get<{ results: InventoryItem[] }>("/inventory-items");
+  return data.results;
+}
+
+export async function createInventoryItem(payload: {
+  sku: string;
+  name: string;
+  unit?: string;
+  reorder_level?: string;
+}): Promise<InventoryItem> {
+  return api.post<InventoryItem>("/inventory-items", payload);
+}
+
+export async function recordStockMovement(payload: {
+  item: number;
+  qty: string;
+  unit_cost?: string;
+  movement_type: "opening" | "adjustment";
+  note?: string;
+}) {
+  return api.post("/stock-movements", payload);
+}
+
+export interface StockValuation {
+  items: {
+    id: number;
+    sku: string;
+    name: string;
+    unit: string;
+    qty_on_hand: string;
+    avg_cost: string;
+    value: string;
+  }[];
+  total_value: string;
+}
+
+export async function fetchStockValuation(): Promise<StockValuation> {
+  return api.get<StockValuation>("/reports/stock-valuation");
+}
+
+export interface PurchaseBillLineInput {
+  item: number;
+  qty: string;
+  unit_cost: string;
+  tax_rate?: string;
+}
+
+export interface PurchaseBill {
+  id: number;
+  vendor: number;
+  vendor_name: string;
+  bill_number: string;
+  date: string;
+  due_date: string | null;
+  subtotal: string;
+  tax_amount: string;
+  total_amount: string;
+  journal_entry: number;
+  created_at: string;
+  lines: {
+    id: number;
+    item: number;
+    item_sku: string;
+    qty: string;
+    unit_cost: string;
+    tax_rate: string;
+  }[];
+}
+
+export async function fetchPurchaseBills(): Promise<PurchaseBill[]> {
+  const data = await api.get<{ results: PurchaseBill[] }>("/purchase-bills");
+  return data.results;
+}
+
+export async function createPurchaseBill(payload: {
+  vendor: number;
+  bill_number?: string;
+  date: string;
+  lines: PurchaseBillLineInput[];
+}): Promise<PurchaseBill> {
+  return api.post<PurchaseBill>("/purchase-bills", payload);
+}
+
+export interface SalesInvoiceLineInput {
+  item: number;
+  qty: string;
+  unit_price: string;
+  tax_rate?: string;
+}
+
+export interface SalesInvoice {
+  id: number;
+  customer: number;
+  customer_name: string;
+  invoice_number: string;
+  date: string;
+  due_date: string | null;
+  subtotal: string;
+  tax_amount: string;
+  total_amount: string;
+  cogs_amount: string;
+  journal_entry: number;
+  created_at: string;
+  lines: {
+    id: number;
+    item: number;
+    item_sku: string;
+    qty: string;
+    unit_price: string;
+    tax_rate: string;
+    unit_cost: string;
+  }[];
+}
+
+export async function fetchSalesInvoices(): Promise<SalesInvoice[]> {
+  const data = await api.get<{ results: SalesInvoice[] }>("/sales-invoices");
+  return data.results;
+}
+
+export async function createSalesInvoice(payload: {
+  customer: number;
+  invoice_number?: string;
+  date: string;
+  lines: SalesInvoiceLineInput[];
+}): Promise<SalesInvoice> {
+  return api.post<SalesInvoice>("/sales-invoices", payload);
+}
+
+export interface Payment {
+  id: number;
+  direction: "in" | "out";
+  party: number;
+  party_name: string;
+  bank_account: number;
+  bank_account_name: string;
+  amount: string;
+  date: string;
+  method: string;
+  reference: string;
+  journal_entry: number;
+  created_at: string;
+  allocations: { id: number; target_type: string; target_id: number; allocated_amount: string }[];
+}
+
+export async function fetchPayments(): Promise<Payment[]> {
+  const data = await api.get<{ results: Payment[] }>("/payments");
+  return data.results;
+}
+
+export async function createPayment(payload: {
+  direction: "in" | "out";
+  party: number;
+  bank_account: number;
+  amount: string;
+  date: string;
+  method?: string;
+  reference?: string;
+  allocations?: { target_type: "salesinvoice" | "purchasebill"; target_id: number; amount: string }[];
+}): Promise<Payment> {
+  return api.post<Payment>("/payments", payload);
+}
+
+export interface AgingRow {
+  id: number;
+  number: string;
+  party: string;
+  date: string;
+  due_date: string;
+  total_amount: string;
+  outstanding: string;
+  age_days: number;
+  bucket: string;
+}
+
+export interface AgingReport {
+  as_of: string;
+  rows: AgingRow[];
+  buckets: Record<string, string>;
+  total_outstanding: string;
+}
+
+export async function fetchAgingReport(kind: "receivable" | "payable"): Promise<AgingReport> {
+  return api.get<AgingReport>(`/reports/aging/${kind}`);
+}
+
+export interface ProfitAndLoss {
+  date_from: string;
+  date_to: string;
+  income: { code: string; name: string; amount: string }[];
+  income_total: string;
+  expenses: { code: string; name: string; amount: string }[];
+  expense_total: string;
+  net_profit: string;
+}
+
+export async function fetchProfitAndLoss(dateFrom: string, dateTo: string): Promise<ProfitAndLoss> {
+  return api.get<ProfitAndLoss>(`/reports/profit-and-loss?date_from=${dateFrom}&date_to=${dateTo}`);
+}
+
+export interface BalanceSheet {
+  as_of: string;
+  assets: { code: string; name: string; amount: string }[];
+  assets_total: string;
+  liabilities: { code: string; name: string; amount: string }[];
+  liabilities_total: string;
+  equity: { code: string; name: string; amount: string }[];
+  equity_total: string;
+  retained_earnings: string;
+  total_liabilities_and_equity: string;
+  balanced: boolean;
+}
+
+export async function fetchBalanceSheet(asOf?: string): Promise<BalanceSheet> {
+  return api.get<BalanceSheet>(`/reports/balance-sheet${asOf ? `?as_of=${asOf}` : ""}`);
+}
+
+export async function exportStockToSheets(): Promise<{ tab: string; rows_written: number }> {
+  return api.post("/sheets-sync/export");
+}
+
+export interface SheetsDiffRow {
+  row: number;
+  sku: string;
+  error?: string;
+  item_id?: number;
+  current_qty?: string;
+  new_qty?: string;
+  delta?: string;
+}
+
+export async function previewSheetsImport(): Promise<{ diff: SheetsDiffRow[] }> {
+  return api.get("/sheets-sync/preview-import");
+}
+
+export async function applySheetsImport() {
+  return api.post("/sheets-sync/apply-import");
+}

@@ -37,6 +37,8 @@ INSTALLED_APPS = [
     'apps.purchases',
     'apps.payments',
     'apps.reports',
+    'apps.sheets_sync',
+    'apps.migration_hawks',
 ]
 
 MIDDLEWARE = [
@@ -124,3 +126,35 @@ CORS_ALLOWED_ORIGINS = config(
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+
+# Google Sheets stock sync (Phase 7) — both blank until a real service account
+# is provisioned; services/sheets_sync.py raises a clear, actionable error
+# rather than a library traceback when either is unset. See that module's
+# docstring for the exact setup steps.
+GOOGLE_SHEETS_CREDENTIALS_JSON = config('GOOGLE_SHEETS_CREDENTIALS_JSON', default='')
+GOOGLE_SHEETS_SPREADSHEET_ID = config('GOOGLE_SHEETS_SPREADSHEET_ID', default='')
+
+# Production hardening (Phase 9) — only takes effect once DEBUG=False is set in
+# the deployed environment; local dev is untouched.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=60 * 60 * 24 * 30, cast=int)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')  # Render terminates TLS in front of the app
+
+# Sentry (Phase 9) — inert until SENTRY_DSN is set; a solo maintainer needs to
+# be alerted if a posting operation fails silently, not discover it later.
+SENTRY_DSN = config('SENTRY_DSN', default='')
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=0.1,
+        send_default_pii=False,
+    )

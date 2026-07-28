@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { Account, LedgerStatement, fetchAccounts, fetchLedgerStatement, logout } from "@/lib/api";
-import { useRouter } from "next/navigation";
+import { Account, LedgerStatement, fetchAccounts, fetchLedgerStatement } from "@/lib/api";
+import { NavBar } from "@/components/NavBar";
 
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selected, setSelected] = useState<Account | null>(null);
   const [statement, setStatement] = useState<LedgerStatement | null>(null);
@@ -28,35 +27,17 @@ export default function Dashboard() {
     setStatement(stmt);
   }
 
-  async function handleLogout() {
-    await logout();
-    router.replace("/login");
-  }
-
   if (authLoading || !user) {
     return <div className="p-8 text-slate-500">Loading...</div>;
   }
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-900">Chart of Accounts</h1>
-          <p className="text-sm text-slate-500">
-            Signed in as {user.username} ({user.groups.join(", ") || "no role"})
-          </p>
-        </div>
-        <button
-          onClick={handleLogout}
-          className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-        >
-          Sign out
-        </button>
-      </header>
+      <NavBar />
 
       <main className="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
         <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Accounts</h2>
+          <h2 className="mb-3 font-medium text-slate-900">Chart of Accounts</h2>
           {loadingAccounts ? (
             <p className="text-sm text-slate-500">Loading accounts...</p>
           ) : (
