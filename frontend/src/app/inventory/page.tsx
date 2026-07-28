@@ -8,6 +8,7 @@ import {
   SheetsDiffRow,
   fetchInventoryItems,
   createInventoryItem,
+  updateInventoryItem,
   recordStockMovement,
   exportStockToSheets,
   previewSheetsImport,
@@ -21,8 +22,10 @@ export default function InventoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [sku, setSku] = useState("");
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [unit, setUnit] = useState("pcs");
 
   const [movementItem, setMovementItem] = useState<number | "">("");
@@ -45,16 +48,40 @@ export default function InventoryPage() {
     if (user) load();
   }, [user]);
 
-  async function handleCreateItem(e: FormEvent) {
+  function startEdit(item: InventoryItem) {
+    setEditingId(item.id);
+    setSku(item.sku);
+    setName(item.name);
+    setDescription(item.description);
+    setUnit(item.unit);
+    setError(null);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setSku("");
+    setName("");
+    setDescription("");
+    setUnit("pcs");
+  }
+
+  async function handleSubmitItem(e: FormEvent) {
     e.preventDefault();
     setError(null);
     try {
-      await createInventoryItem({ sku, name, unit });
-      setSku("");
-      setName("");
+      if (editingId) {
+        await updateInventoryItem(editingId, { sku, name, description, unit });
+      } else {
+        await createInventoryItem({ sku, name, description, unit });
+      }
+      cancelEdit();
       load();
     } catch (err) {
-      setError(err instanceof ApiError ? JSON.stringify(err.body) : "Failed to create item");
+      setError(
+        err instanceof ApiError
+          ? JSON.stringify(err.body)
+          : `Failed to ${editingId ? "update" : "create"} item`
+      );
     }
   }
 
@@ -130,6 +157,7 @@ export default function InventoryPage() {
                   <th className="py-1">Unit</th>
                   <th className="py-1 text-right">Qty on hand</th>
                   <th className="py-1 text-right">Avg cost</th>
+                  <th className="py-1"></th>
                 </tr>
               </thead>
               <tbody>
@@ -140,6 +168,14 @@ export default function InventoryPage() {
                     <td className="py-1">{item.unit}</td>
                     <td className="py-1 text-right font-mono">{item.qty_on_hand}</td>
                     <td className="py-1 text-right font-mono">{item.avg_cost}</td>
+                    <td className="py-1 text-right">
+                      <button
+                        onClick={() => startEdit(item)}
+                        className="text-xs text-slate-600 underline hover:text-slate-900"
+                      >
+                        Edit
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -149,9 +185,9 @@ export default function InventoryPage() {
 
         <div className="space-y-6">
           <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-slate-900">Add Item</h2>
+            <h2 className="mb-3 font-medium text-slate-900">{editingId ? "Edit Item" : "Add Item"}</h2>
             {error && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
-            <form onSubmit={handleCreateItem} className="space-y-3">
+            <form onSubmit={handleSubmitItem} className="space-y-3">
               <label className="block text-sm">
                 <span className="mb-1 block text-slate-600">SKU</span>
                 <input
@@ -171,6 +207,16 @@ export default function InventoryPage() {
                 />
               </label>
               <label className="block text-sm">
+                <span className="mb-1 block text-slate-600">Description</span>
+                <textarea
+                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  rows={3}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Optional details — condition, specs, notes..."
+                />
+              </label>
+              <label className="block text-sm">
                 <span className="mb-1 block text-slate-600">Unit</span>
                 <input
                   className="w-full rounded border border-slate-300 px-3 py-2"
@@ -178,9 +224,20 @@ export default function InventoryPage() {
                   onChange={(e) => setUnit(e.target.value)}
                 />
               </label>
-              <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
-                Add Item
-              </button>
+              <div className="flex gap-2">
+                <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+                  {editingId ? "Save Changes" : "Add Item"}
+                </button>
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={cancelEdit}
+                    className="rounded border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
             </form>
           </section>
 

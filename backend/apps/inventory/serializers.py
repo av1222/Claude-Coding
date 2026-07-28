@@ -10,6 +10,7 @@ class InventoryItemSerializer(serializers.ModelSerializer):
             "id",
             "sku",
             "name",
+            "description",
             "unit",
             "reorder_level",
             "qty_on_hand",

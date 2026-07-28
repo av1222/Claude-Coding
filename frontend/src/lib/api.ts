@@ -49,6 +49,8 @@ export const api = {
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, data?: unknown) =>
     request<T>(path, { method: "POST", body: data !== undefined ? JSON.stringify(data) : undefined }),
+  patch: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: "PATCH", body: data !== undefined ? JSON.stringify(data) : undefined }),
 };
 
 export async function fetchCsrfToken(): Promise<void> {
@@ -184,6 +186,7 @@ export interface InventoryItem {
   id: number;
   sku: string;
   name: string;
+  description: string;
   unit: string;
   reorder_level: string;
   qty_on_hand: string;
@@ -199,10 +202,25 @@ export async function fetchInventoryItems(): Promise<InventoryItem[]> {
 export async function createInventoryItem(payload: {
   sku: string;
   name: string;
+  description?: string;
   unit?: string;
   reorder_level?: string;
 }): Promise<InventoryItem> {
   return api.post<InventoryItem>("/inventory-items", payload);
+}
+
+export async function updateInventoryItem(
+  id: number,
+  payload: Partial<{
+    sku: string;
+    name: string;
+    description: string;
+    unit: string;
+    reorder_level: string;
+    is_active: boolean;
+  }>
+): Promise<InventoryItem> {
+  return api.patch<InventoryItem>(`/inventory-items/${id}`, payload);
 }
 
 export async function recordStockMovement(payload: {
