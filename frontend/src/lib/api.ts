@@ -171,6 +171,15 @@ export async function fetchBankAccounts(): Promise<BankAccount[]> {
   return data.results;
 }
 
+export async function createBankAccount(payload: {
+  name: string;
+  account_number?: string;
+  bank_name?: string;
+  ifsc?: string;
+}): Promise<BankAccount> {
+  return api.post<BankAccount>("/bank-accounts", payload);
+}
+
 export interface InventoryItem {
   id: number;
   sku: string;

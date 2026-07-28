@@ -10,6 +10,7 @@ import {
   AgingRow,
   fetchParties,
   fetchBankAccounts,
+  createBankAccount,
   fetchPayments,
   createPayment,
   fetchAgingReport,
@@ -32,6 +33,11 @@ export default function PaymentsPage() {
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [reference, setReference] = useState("");
   const [allocateTo, setAllocateTo] = useState<number | "">("");
+
+  const [bankName, setBankName] = useState("");
+  const [bankAccountNumber, setBankAccountNumber] = useState("");
+  const [bankBankName, setBankBankName] = useState("");
+  const [bankError, setBankError] = useState<string | null>(null);
 
   function load() {
     setLoading(true);
@@ -85,6 +91,24 @@ export default function PaymentsPage() {
     }
   }
 
+  async function handleAddBank(e: FormEvent) {
+    e.preventDefault();
+    setBankError(null);
+    try {
+      await createBankAccount({
+        name: bankName,
+        account_number: bankAccountNumber,
+        bank_name: bankBankName,
+      });
+      setBankName("");
+      setBankAccountNumber("");
+      setBankBankName("");
+      load();
+    } catch (err) {
+      setBankError(err instanceof ApiError ? JSON.stringify(err.body) : "Failed to add bank account");
+    }
+  }
+
   if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
 
   return (
@@ -119,6 +143,56 @@ export default function PaymentsPage() {
               </tbody>
             </table>
           )}
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">Bank / Cash Accounts</h2>
+          {bankError && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bankError}</div>}
+          <table className="mb-4 w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-500">
+                <th className="py-1">Name</th>
+                <th className="py-1">Bank</th>
+                <th className="py-1">Account #</th>
+              </tr>
+            </thead>
+            <tbody>
+              {banks.map((b) => (
+                <tr key={b.id} className="border-b border-slate-50">
+                  <td className="py-1">{b.name}</td>
+                  <td className="py-1">{b.bank_name}</td>
+                  <td className="py-1">{b.account_number}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <form onSubmit={handleAddBank} className="grid grid-cols-3 gap-2">
+            <input
+              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+              placeholder="Name (e.g. HDFC Current A/C)"
+              value={bankName}
+              onChange={(e) => setBankName(e.target.value)}
+              required
+            />
+            <input
+              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+              placeholder="Bank name"
+              value={bankBankName}
+              onChange={(e) => setBankBankName(e.target.value)}
+            />
+            <input
+              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+              placeholder="Account number"
+              value={bankAccountNumber}
+              onChange={(e) => setBankAccountNumber(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="col-span-3 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+            >
+              Add Bank/Cash Account
+            </button>
+          </form>
         </section>
 
         <section className="rounded-lg border border-slate-200 bg-white p-4">
