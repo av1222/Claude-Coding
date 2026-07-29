@@ -15,12 +15,71 @@ import { NavBar } from "@/components/NavBar";
 
 const emptyLine: JournalLineInput = { account: 0, debit: "0", credit: "0", description: "" };
 
+function AccountTree({
+  accounts,
+  parentId,
+  depth,
+  expanded,
+  toggle,
+  selected,
+  onSelect,
+}: {
+  accounts: Account[];
+  parentId: number | null;
+  depth: number;
+  expanded: Set<number>;
+  toggle: (id: number) => void;
+  selected: Account | null;
+  onSelect: (account: Account) => void;
+}) {
+  const children = accounts.filter((a) => a.parent === parentId);
+  if (children.length === 0) return null;
+
+  return (
+    <ul className={depth === 0 ? "" : "border-l border-slate-100 pl-3"}>
+      {children.map((account) => {
+        const hasChildren = accounts.some((a) => a.parent === account.id);
+        const isOpen = expanded.has(account.id);
+        return (
+          <li key={account.id}>
+            <button
+              onClick={() => (hasChildren ? toggle(account.id) : onSelect(account))}
+              disabled={account.is_group && !hasChildren}
+              className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
+                hasChildren ? "font-semibold text-slate-700" : "text-slate-800 hover:bg-slate-50"
+              } ${selected?.id === account.id ? "bg-slate-100" : ""}`}
+            >
+              <span className="flex items-center gap-1">
+                {hasChildren && <span className="text-xs text-slate-400">{isOpen ? "▾" : "▸"}</span>}
+                {account.code} — {account.name}
+              </span>
+              <span className="text-xs uppercase text-slate-400">{account.type}</span>
+            </button>
+            {hasChildren && isOpen && (
+              <AccountTree
+                accounts={accounts}
+                parentId={account.id}
+                depth={depth + 1}
+                expanded={expanded}
+                toggle={toggle}
+                selected={selected}
+                onSelect={onSelect}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Dashboard() {
   const { user, loading: authLoading } = useAuth();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selected, setSelected] = useState<Account | null>(null);
   const [statement, setStatement] = useState<LedgerStatement | null>(null);
   const [loadingAccounts, setLoadingAccounts] = useState(true);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
 
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [narration, setNarration] = useState("");
@@ -38,6 +97,15 @@ export default function Dashboard() {
   useEffect(() => {
     if (user) load();
   }, [user]);
+
+  function toggleExpanded(id: number) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   async function selectAccount(account: Account) {
     if (account.is_group) return;
@@ -85,30 +153,19 @@ export default function Dashboard() {
 
       <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-3">
         <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Chart of Accounts</h2>
+          <h2 className="mb-3 font-medium text-slate-900">Chart of Accounts — {accounts.length}</h2>
           {loadingAccounts ? (
             <p className="text-sm text-slate-500">Loading accounts...</p>
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {accounts.map((account) => (
-                <li key={account.id}>
-                  <button
-                    onClick={() => selectAccount(account)}
-                    disabled={account.is_group}
-                    className={`flex w-full items-center justify-between px-2 py-2 text-left text-sm ${
-                      account.is_group
-                        ? "font-semibold text-slate-700"
-                        : "text-slate-800 hover:bg-slate-50"
-                    } ${selected?.id === account.id ? "bg-slate-100" : ""}`}
-                  >
-                    <span>
-                      {account.code} — {account.name}
-                    </span>
-                    <span className="text-xs uppercase text-slate-400">{account.type}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <AccountTree
+              accounts={accounts}
+              parentId={null}
+              depth={0}
+              expanded={expanded}
+              toggle={toggleExpanded}
+              selected={selected}
+              onSelect={selectAccount}
+            />
           )}
         </section>
 

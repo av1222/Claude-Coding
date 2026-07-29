@@ -4,6 +4,7 @@ from .views import (
     AgingReportView,
     BalanceSheetView,
     LedgerStatementView,
+    PartyBalancesView,
     ProfitAndLossView,
     StockValuationView,
 )
@@ -14,4 +15,5 @@ urlpatterns = [
     path("aging/<str:kind>", AgingReportView.as_view(), name="aging-report"),
     path("profit-and-loss", ProfitAndLossView.as_view(), name="profit-and-loss"),
     path("balance-sheet", BalanceSheetView.as_view(), name="balance-sheet"),
+    path("party-balances", PartyBalancesView.as_view(), name="party-balances"),
 ]

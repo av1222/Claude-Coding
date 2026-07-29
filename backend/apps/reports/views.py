@@ -5,7 +5,14 @@ from rest_framework.views import APIView
 
 from apps.coa.models import Account
 
-from .services import aging_report, balance_sheet, ledger_statement, profit_and_loss, stock_valuation
+from .services import (
+    aging_report,
+    balance_sheet,
+    ledger_statement,
+    party_balances,
+    profit_and_loss,
+    stock_valuation,
+)
 
 
 class LedgerStatementView(APIView):
@@ -51,3 +58,11 @@ class BalanceSheetView(APIView):
     def get(self, request):
         as_of = request.query_params.get("as_of") or None
         return Response(balance_sheet(as_of))
+
+
+class PartyBalancesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        as_of = request.query_params.get("as_of") or None
+        return Response(party_balances(as_of))

@@ -125,7 +125,16 @@ CORS_ALLOWED_ORIGINS = config(
 )
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+# Same default as CORS_ALLOWED_ORIGINS: the Next.js dev server proxies through
+# to this backend on a different port, so Django sees the request's Origin
+# header (http://localhost:3000) as foreign to its own host (localhost:8000)
+# for every unsafe (POST/PATCH/DELETE) request — without this, PATCH/POST from
+# the browser locally 403s with "CSRF Failed: Origin checking failed" even
+# though the CSRF token itself is valid. Production overrides this via the
+# real env var.
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS', default='http://localhost:3000', cast=Csv()
+)
 
 # Google Sheets stock sync (Phase 7) — both blank until a real service account
 # is provisioned; services/sheets_sync.py raises a clear, actionable error

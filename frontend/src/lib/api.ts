@@ -177,6 +177,40 @@ export async function createParty(payload: {
   return api.post<Party>("/parties", payload);
 }
 
+export async function updateParty(
+  id: number,
+  payload: Partial<{
+    name: string;
+    party_type: string;
+    gstin: string;
+    email: string;
+    phone: string;
+    address: string;
+    is_active: boolean;
+  }>
+): Promise<Party> {
+  return api.patch<Party>(`/parties/${id}`, payload);
+}
+
+export interface PartyBalanceRow {
+  party_id: number;
+  name: string;
+  party_type: "customer" | "vendor" | "both";
+  receivable: string;
+  payable: string;
+  net: string;
+}
+
+export interface PartyBalances {
+  rows: PartyBalanceRow[];
+  total_receivable: string;
+  total_payable: string;
+}
+
+export async function fetchPartyBalances(): Promise<PartyBalances> {
+  return api.get<PartyBalances>("/reports/party-balances");
+}
+
 export interface BankAccount {
   id: number;
   name: string;

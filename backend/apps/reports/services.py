@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from apps.coa.models import Account, JournalLine
 from apps.inventory.models import InventoryItem
+from apps.parties.models import Party
 from apps.purchases.models import PurchaseBill
 from apps.sales.models import SalesInvoice
 from services.payments import get_allocated_amount
@@ -143,6 +144,50 @@ def _account_balances(date_from=None, date_to=None):
     return {
         row["account_id"]: (row["debit"] or Decimal("0.00"), row["credit"] or Decimal("0.00"))
         for row in qs
+    }
+
+
+def party_balances(as_of=None):
+    """True current AR/AP balance per party, straight from the ledger — not
+    from SalesInvoice/PurchaseBill records like aging_report(). Matters
+    because a party's balance can come from opening-balance journal entries,
+    manual journals, or payments with no invoice/bill behind them at all
+    (e.g. every migrated Hawks Fintech party's opening balance) — aging_report
+    would show nothing for those even though real money is owed. This is the
+    authoritative "who owes what" view; aging_report adds bucketing on top
+    for parties that do have real invoices/bills.
+    """
+    balances = _account_balances(date_to=as_of)
+    rows = []
+    total_receivable = total_payable = Decimal("0.00")
+
+    for party in Party.objects.select_related("ar_account", "ap_account").filter(is_active=True):
+        ar_debit, ar_credit = balances.get(party.ar_account_id, (Decimal("0.00"), Decimal("0.00")))
+        ap_debit, ap_credit = balances.get(party.ap_account_id, (Decimal("0.00"), Decimal("0.00")))
+        ar_balance = ar_debit - ar_credit  # asset-normal: customer owes us
+        ap_balance = ap_credit - ap_debit  # liability-normal: we owe vendor
+
+        if ar_balance == 0 and ap_balance == 0:
+            continue
+
+        total_receivable += ar_balance
+        total_payable += ap_balance
+        rows.append(
+            {
+                "party_id": party.pk,
+                "name": party.name,
+                "party_type": party.party_type,
+                "receivable": ar_balance,
+                "payable": ap_balance,
+                "net": ar_balance - ap_balance,
+            }
+        )
+
+    rows.sort(key=lambda r: abs(r["net"]), reverse=True)
+    return {
+        "rows": rows,
+        "total_receivable": total_receivable,
+        "total_payable": total_payable,
     }
 
 
