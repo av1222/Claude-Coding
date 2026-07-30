@@ -9,7 +9,10 @@ from .models import BankAccount
 
 @receiver(post_save, sender=BankAccount)
 def create_bank_ledger_account(sender, instance, created, **kwargs):
-    if not created:
+    if not created or instance.ledger_account_id:
+        # Also skips if the caller pre-attached an existing Account (e.g. the
+        # Hawks Fintech "Cash" payment type reusing the bootstrap Cash account
+        # instead of getting its own — see apps/migration_hawks).
         return
 
     parent = Account.objects.get(code=AccountCodes.BANK)

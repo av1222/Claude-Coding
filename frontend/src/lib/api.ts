@@ -53,6 +53,27 @@ export const api = {
     request<T>(path, { method: "PATCH", body: data !== undefined ? JSON.stringify(data) : undefined }),
 };
 
+interface Page<T> {
+  results: T[];
+  next: string | null;
+}
+
+// DRF paginates at 50/page by default — list endpoints below all have (or
+// will grow past) more than that. Follows `next` until exhausted instead of
+// silently returning only the first page.
+async function fetchAllPages<T>(path: string): Promise<T[]> {
+  const all: T[] = [];
+  let next: string | null = path;
+  while (next) {
+    const page: Page<T> = await api.get<Page<T>>(next);
+    all.push(...page.results);
+    if (!page.next) break;
+    const url = new URL(page.next);
+    next = `${url.pathname}${url.search}`.replace(/^\/api/, "");
+  }
+  return all;
+}
+
 export async function fetchCsrfToken(): Promise<void> {
   await api.get("/auth/csrf");
 }
@@ -89,8 +110,7 @@ export interface Account {
 }
 
 export async function fetchAccounts(): Promise<Account[]> {
-  const data = await api.get<{ results: Account[] }>("/accounts");
-  return data.results;
+  return fetchAllPages<Account>("/accounts");
 }
 
 export interface LedgerLine {
@@ -143,8 +163,7 @@ export interface Party {
 }
 
 export async function fetchParties(): Promise<Party[]> {
-  const data = await api.get<{ results: Party[] }>("/parties");
-  return data.results;
+  return fetchAllPages<Party>("/parties");
 }
 
 export async function createParty(payload: {
@@ -169,8 +188,7 @@ export interface BankAccount {
 }
 
 export async function fetchBankAccounts(): Promise<BankAccount[]> {
-  const data = await api.get<{ results: BankAccount[] }>("/bank-accounts");
-  return data.results;
+  return fetchAllPages<BankAccount>("/bank-accounts");
 }
 
 export async function createBankAccount(payload: {
@@ -195,8 +213,7 @@ export interface InventoryItem {
 }
 
 export async function fetchInventoryItems(): Promise<InventoryItem[]> {
-  const data = await api.get<{ results: InventoryItem[] }>("/inventory-items");
-  return data.results;
+  return fetchAllPages<InventoryItem>("/inventory-items");
 }
 
 export async function createInventoryItem(payload: {
@@ -280,8 +297,7 @@ export interface PurchaseBill {
 }
 
 export async function fetchPurchaseBills(): Promise<PurchaseBill[]> {
-  const data = await api.get<{ results: PurchaseBill[] }>("/purchase-bills");
-  return data.results;
+  return fetchAllPages<PurchaseBill>("/purchase-bills");
 }
 
 export async function createPurchaseBill(payload: {
@@ -325,8 +341,7 @@ export interface SalesInvoice {
 }
 
 export async function fetchSalesInvoices(): Promise<SalesInvoice[]> {
-  const data = await api.get<{ results: SalesInvoice[] }>("/sales-invoices");
-  return data.results;
+  return fetchAllPages<SalesInvoice>("/sales-invoices");
 }
 
 export async function createSalesInvoice(payload: {
@@ -355,8 +370,7 @@ export interface Payment {
 }
 
 export async function fetchPayments(): Promise<Payment[]> {
-  const data = await api.get<{ results: Payment[] }>("/payments");
-  return data.results;
+  return fetchAllPages<Payment>("/payments");
 }
 
 export async function createPayment(payload: {
