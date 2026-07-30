@@ -8,10 +8,12 @@ import {
   AgingReport,
   ProfitAndLoss,
   BalanceSheet,
+  PartyBalances,
   fetchStockValuation,
   fetchAgingReport,
   fetchProfitAndLoss,
   fetchBalanceSheet,
+  fetchPartyBalances,
 } from "@/lib/api";
 
 export default function ReportsPage() {
@@ -21,6 +23,7 @@ export default function ReportsPage() {
   const [payables, setPayables] = useState<AgingReport | null>(null);
   const [pl, setPl] = useState<ProfitAndLoss | null>(null);
   const [bs, setBs] = useState<BalanceSheet | null>(null);
+  const [partyBalances, setPartyBalances] = useState<PartyBalances | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -29,6 +32,7 @@ export default function ReportsPage() {
     fetchAgingReport("payable").then(setPayables);
     fetchProfitAndLoss("2000-01-01", new Date().toISOString().slice(0, 10)).then(setPl);
     fetchBalanceSheet().then(setBs);
+    fetchPartyBalances().then(setPartyBalances);
   }, [user]);
 
   if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
@@ -166,8 +170,56 @@ export default function ReportsPage() {
           )}
         </section>
 
-        <AgingSection title="Receivables (customers owe us)" report={receivables} />
-        <AgingSection title="Payables (we owe vendors)" report={payables} />
+        <section className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
+          <h2 className="mb-1 font-medium text-slate-900">Payables &amp; Receivables — Current Balances</h2>
+          <p className="mb-3 text-xs text-slate-500">
+            Every party&apos;s true current balance straight from the ledger — includes opening balances and
+            journal entries, not just invoices/bills (see the age-bucketed sections below for that).
+          </p>
+          {!partyBalances ? (
+            <p className="text-sm text-slate-500">Loading...</p>
+          ) : (
+            <>
+              <div className="mb-3 grid grid-cols-2 gap-2 text-sm">
+                <div className="rounded border border-slate-200 p-2 text-center">
+                  <div className="text-xs text-slate-500">Total receivable</div>
+                  <div className="font-mono text-slate-800">{partyBalances.total_receivable}</div>
+                </div>
+                <div className="rounded border border-slate-200 p-2 text-center">
+                  <div className="text-xs text-slate-500">Total payable</div>
+                  <div className="font-mono text-slate-800">{partyBalances.total_payable}</div>
+                </div>
+              </div>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                    <th className="py-1">Party</th>
+                    <th className="py-1">Type</th>
+                    <th className="py-1 text-right">Receivable</th>
+                    <th className="py-1 text-right">Payable</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {partyBalances.rows.map((row) => (
+                    <tr key={row.party_id} className="border-b border-slate-50">
+                      <td className="py-1">{row.name}</td>
+                      <td className="py-1 capitalize">{row.party_type}</td>
+                      <td className="py-1 text-right font-mono">
+                        {Number(row.receivable) !== 0 ? row.receivable : ""}
+                      </td>
+                      <td className="py-1 text-right font-mono">
+                        {Number(row.payable) !== 0 ? row.payable : ""}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </section>
+
+        <AgingSection title="Receivables aging (by invoice)" report={receivables} />
+        <AgingSection title="Payables aging (by bill)" report={payables} />
       </main>
     </div>
   );

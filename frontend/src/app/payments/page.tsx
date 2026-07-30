@@ -8,12 +8,14 @@ import {
   BankAccount,
   Payment,
   AgingRow,
+  PartyBalanceRow,
   fetchParties,
   fetchBankAccounts,
   createBankAccount,
   fetchPayments,
   createPayment,
   fetchAgingReport,
+  fetchPartyBalances,
   ApiError,
 } from "@/lib/api";
 
@@ -23,6 +25,7 @@ export default function PaymentsPage() {
   const [parties, setParties] = useState<Party[]>([]);
   const [banks, setBanks] = useState<BankAccount[]>([]);
   const [outstanding, setOutstanding] = useState<AgingRow[]>([]);
+  const [balances, setBalances] = useState<PartyBalanceRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,11 +44,12 @@ export default function PaymentsPage() {
 
   function load() {
     setLoading(true);
-    Promise.all([fetchPayments(), fetchParties(), fetchBankAccounts()])
-      .then(([pay, p, b]) => {
+    Promise.all([fetchPayments(), fetchParties(), fetchBankAccounts(), fetchPartyBalances()])
+      .then(([pay, p, b, bal]) => {
         setPayments(pay);
         setParties(p);
         setBanks(b);
+        setBalances(bal.rows);
       })
       .finally(() => setLoading(false));
   }
@@ -111,89 +115,93 @@ export default function PaymentsPage() {
 
   if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
 
+  const selectedBalance = balances.find((b) => b.party_id === party);
+
   return (
     <div className="min-h-screen bg-slate-50">
       <NavBar />
-      <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Payments</h2>
-          {loading ? (
-            <p className="text-sm text-slate-500">Loading...</p>
-          ) : (
-            <table className="w-full text-sm">
+      <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-3">
+        <div className="space-y-6">
+          <section className="rounded-lg border border-slate-200 bg-white p-4">
+            <h2 className="mb-3 font-medium text-slate-900">Payments</h2>
+            {loading ? (
+              <p className="text-sm text-slate-500">Loading...</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                    <th className="py-1">Date</th>
+                    <th className="py-1">Dir</th>
+                    <th className="py-1">Party</th>
+                    <th className="py-1 text-right">Amount</th>
+                    <th className="py-1">Ref</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.map((p) => (
+                    <tr key={p.id} className="border-b border-slate-50">
+                      <td className="py-1">{p.date}</td>
+                      <td className="py-1 uppercase">{p.direction}</td>
+                      <td className="py-1">{p.party_name}</td>
+                      <td className="py-1 text-right font-mono">{p.amount}</td>
+                      <td className="py-1">{p.reference}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+
+          <section className="rounded-lg border border-slate-200 bg-white p-4">
+            <h2 className="mb-3 font-medium text-slate-900">Bank / Cash Accounts</h2>
+            {bankError && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bankError}</div>}
+            <table className="mb-4 w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
-                  <th className="py-1">Date</th>
-                  <th className="py-1">Dir</th>
-                  <th className="py-1">Party</th>
-                  <th className="py-1 text-right">Amount</th>
-                  <th className="py-1">Ref</th>
+                  <th className="py-1">Name</th>
+                  <th className="py-1">Bank</th>
+                  <th className="py-1">Account #</th>
                 </tr>
               </thead>
               <tbody>
-                {payments.map((p) => (
-                  <tr key={p.id} className="border-b border-slate-50">
-                    <td className="py-1">{p.date}</td>
-                    <td className="py-1 uppercase">{p.direction}</td>
-                    <td className="py-1">{p.party_name}</td>
-                    <td className="py-1 text-right font-mono">{p.amount}</td>
-                    <td className="py-1">{p.reference}</td>
+                {banks.map((b) => (
+                  <tr key={b.id} className="border-b border-slate-50">
+                    <td className="py-1">{b.name}</td>
+                    <td className="py-1">{b.bank_name}</td>
+                    <td className="py-1">{b.account_number}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </section>
-
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Bank / Cash Accounts</h2>
-          {bankError && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bankError}</div>}
-          <table className="mb-4 w-full text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-left text-slate-500">
-                <th className="py-1">Name</th>
-                <th className="py-1">Bank</th>
-                <th className="py-1">Account #</th>
-              </tr>
-            </thead>
-            <tbody>
-              {banks.map((b) => (
-                <tr key={b.id} className="border-b border-slate-50">
-                  <td className="py-1">{b.name}</td>
-                  <td className="py-1">{b.bank_name}</td>
-                  <td className="py-1">{b.account_number}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <form onSubmit={handleAddBank} className="grid grid-cols-3 gap-2">
-            <input
-              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
-              placeholder="Name (e.g. HDFC Current A/C)"
-              value={bankName}
-              onChange={(e) => setBankName(e.target.value)}
-              required
-            />
-            <input
-              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
-              placeholder="Bank name"
-              value={bankBankName}
-              onChange={(e) => setBankBankName(e.target.value)}
-            />
-            <input
-              className="rounded border border-slate-300 px-2 py-1.5 text-sm"
-              placeholder="Account number"
-              value={bankAccountNumber}
-              onChange={(e) => setBankAccountNumber(e.target.value)}
-            />
-            <button
-              type="submit"
-              className="col-span-3 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-            >
-              Add Bank/Cash Account
-            </button>
-          </form>
-        </section>
+            <form onSubmit={handleAddBank} className="grid grid-cols-3 gap-2">
+              <input
+                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                placeholder="Name (e.g. HDFC Current A/C)"
+                value={bankName}
+                onChange={(e) => setBankName(e.target.value)}
+                required
+              />
+              <input
+                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                placeholder="Bank name"
+                value={bankBankName}
+                onChange={(e) => setBankBankName(e.target.value)}
+              />
+              <input
+                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                placeholder="Account number"
+                value={bankAccountNumber}
+                onChange={(e) => setBankAccountNumber(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="col-span-3 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+              >
+                Add Bank/Cash Account
+              </button>
+            </form>
+          </section>
+        </div>
 
         <section className="rounded-lg border border-slate-200 bg-white p-4">
           <h2 className="mb-3 font-medium text-slate-900">Record Payment</h2>
@@ -237,6 +245,12 @@ export default function PaymentsPage() {
                   </option>
                 ))}
               </select>
+              {selectedBalance && (
+                <span className="mt-1 block text-xs text-slate-500">
+                  Receivable: <span className="font-mono">{selectedBalance.receivable}</span> · Payable:{" "}
+                  <span className="font-mono">{selectedBalance.payable}</span>
+                </span>
+              )}
             </label>
             <label className="block text-sm">
               <span className="mb-1 block text-slate-600">Bank / cash account</span>
@@ -293,6 +307,40 @@ export default function PaymentsPage() {
               Record Payment
             </button>
           </form>
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-4">
+          <h2 className="mb-3 font-medium text-slate-900">Party Balances</h2>
+          <p className="mb-3 text-xs text-slate-500">
+            Total receivable:{" "}
+            <span className="font-mono text-slate-700">
+              {balances.reduce((s, b) => s + Number(b.receivable), 0).toFixed(2)}
+            </span>{" "}
+            · Total payable:{" "}
+            <span className="font-mono text-slate-700">
+              {balances.reduce((s, b) => s + Number(b.payable), 0).toFixed(2)}
+            </span>
+          </p>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-left text-slate-500">
+                <th className="py-1">Party</th>
+                <th className="py-1 text-right">Receivable</th>
+                <th className="py-1 text-right">Payable</th>
+              </tr>
+            </thead>
+            <tbody>
+              {balances.map((b) => (
+                <tr key={b.party_id} className="border-b border-slate-50">
+                  <td className="py-1">{b.name}</td>
+                  <td className="py-1 text-right font-mono">
+                    {Number(b.receivable) !== 0 ? b.receivable : ""}
+                  </td>
+                  <td className="py-1 text-right font-mono">{Number(b.payable) !== 0 ? b.payable : ""}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       </main>
     </div>
