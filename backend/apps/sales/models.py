@@ -47,4 +47,4 @@ class SalesInvoiceLine(models.Model):
     )
 
     def __str__(self):
-        return f"{self.item.sku} x{self.qty} @ {self.unit_price}"
+        return f"{self.item.name} x{self.qty} @ {self.unit_price}"

@@ -7,11 +7,11 @@ from .models import SalesInvoice, SalesInvoiceLine
 
 
 class SalesInvoiceLineSerializer(serializers.ModelSerializer):
-    item_sku = serializers.CharField(source="item.sku", read_only=True)
+    item_name = serializers.CharField(source="item.name", read_only=True)
 
     class Meta:
         model = SalesInvoiceLine
-        fields = ["id", "item", "item_sku", "qty", "unit_price", "tax_rate", "unit_cost"]
+        fields = ["id", "item", "item_name", "qty", "unit_price", "tax_rate", "unit_cost"]
 
 
 class SalesInvoiceSerializer(serializers.ModelSerializer):

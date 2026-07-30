@@ -144,9 +144,9 @@ export default function ReportsPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-neutral-800 text-left text-neutral-500">
-                    <th className="py-1">SKU</th>
                     <th className="py-1">Name</th>
                     <th className="py-1 text-right">Qty</th>
+                    <th className="py-1 text-right">Price</th>
                     <th className="py-1 text-right">Avg cost</th>
                     <th className="py-1 text-right">Value</th>
                   </tr>
@@ -154,9 +154,9 @@ export default function ReportsPage() {
                 <tbody>
                   {valuation.items.map((item) => (
                     <tr key={item.id} className="border-b border-neutral-900">
-                      <td className="py-1">{item.sku}</td>
                       <td className="py-1">{item.name}</td>
                       <td className="py-1 text-right font-mono">{item.qty_on_hand}</td>
+                      <td className="py-1 text-right font-mono">{item.selling_price}</td>
                       <td className="py-1 text-right font-mono">{item.avg_cost}</td>
                       <td className="py-1 text-right font-mono">{item.value}</td>
                     </tr>

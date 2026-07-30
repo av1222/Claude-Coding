@@ -236,11 +236,14 @@ export async function createBankAccount(payload: {
 
 export interface InventoryItem {
   id: number;
-  sku: string;
   name: string;
   description: string;
+  generation: string;
+  cpu: string;
+  config: string;
   unit: string;
   reorder_level: string;
+  selling_price: string;
   qty_on_hand: string;
   avg_cost: string;
   is_active: boolean;
@@ -251,11 +254,14 @@ export async function fetchInventoryItems(): Promise<InventoryItem[]> {
 }
 
 export async function createInventoryItem(payload: {
-  sku: string;
   name: string;
   description?: string;
+  generation?: string;
+  cpu?: string;
+  config?: string;
   unit?: string;
   reorder_level?: string;
+  selling_price?: string;
 }): Promise<InventoryItem> {
   return api.post<InventoryItem>("/inventory-items", payload);
 }
@@ -263,11 +269,14 @@ export async function createInventoryItem(payload: {
 export async function updateInventoryItem(
   id: number,
   payload: Partial<{
-    sku: string;
     name: string;
     description: string;
+    generation: string;
+    cpu: string;
+    config: string;
     unit: string;
     reorder_level: string;
+    selling_price: string;
     is_active: boolean;
   }>
 ): Promise<InventoryItem> {
@@ -287,11 +296,11 @@ export async function recordStockMovement(payload: {
 export interface StockValuation {
   items: {
     id: number;
-    sku: string;
     name: string;
     unit: string;
     qty_on_hand: string;
     avg_cost: string;
+    selling_price: string;
     value: string;
   }[];
   total_value: string;
@@ -323,7 +332,7 @@ export interface PurchaseBill {
   lines: {
     id: number;
     item: number;
-    item_sku: string;
+    item_name: string;
     qty: string;
     unit_cost: string;
     tax_rate: string;
@@ -366,7 +375,7 @@ export interface SalesInvoice {
   lines: {
     id: number;
     item: number;
-    item_sku: string;
+    item_name: string;
     qty: string;
     unit_price: string;
     tax_rate: string;
@@ -480,7 +489,7 @@ export async function exportStockToSheets(): Promise<{ tab: string; rows_written
 
 export interface SheetsDiffRow {
   row: number;
-  sku: string;
+  name: string;
   error?: string;
   item_id?: number;
   current_qty?: string;

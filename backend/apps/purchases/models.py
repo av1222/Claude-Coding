@@ -40,4 +40,4 @@ class PurchaseBillLine(models.Model):
     tax_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))
 
     def __str__(self):
-        return f"{self.item.sku} x{self.qty} @ {self.unit_cost}"
+        return f"{self.item.name} x{self.qty} @ {self.unit_cost}"

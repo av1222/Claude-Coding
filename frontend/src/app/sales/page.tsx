@@ -146,7 +146,7 @@ export default function SalesPage() {
                     <option value="">Item</option>
                     {items.map((i) => (
                       <option key={i.id} value={i.id}>
-                        {i.sku} ({i.qty_on_hand} in stock)
+                        {i.name} ({i.qty_on_hand} in stock)
                       </option>
                     ))}
                   </select>
