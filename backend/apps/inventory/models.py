@@ -7,11 +7,23 @@ from django.db import models
 
 
 class InventoryItem(models.Model):
-    sku = models.CharField(max_length=64, unique=True)
+    # Not shown in the UI (this business doesn't use SKUs) but kept as an
+    # internal unique identifier — auto-generated on save if left blank, so
+    # existing code that leans on it (movement notes, uniqueness) still works.
+    # null (not blank string) so multiple auto-pending rows never collide on
+    # the unique constraint — see SalesInvoice.invoice_number for the same pattern.
+    sku = models.CharField(max_length=64, unique=True, null=True, blank=True)
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    generation = models.CharField(max_length=50, blank=True, help_text="e.g. 10th Gen")
+    cpu = models.CharField(max_length=50, blank=True, help_text="e.g. i5, i7, Ryzen 5")
+    config = models.CharField(max_length=255, blank=True, help_text="e.g. 8GB RAM / 256GB SSD")
     unit = models.CharField(max_length=20, default="pcs")
     reorder_level = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
+
+    # User-set list/selling price — distinct from avg_cost (below), which is
+    # the auto-computed cost basis and must never be hand-edited.
+    selling_price = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
 
     # Maintained by services/inventory.py on every movement — never edited directly,
     # so reads (stock lists, sales pricing) don't need to replay all movements.
@@ -24,8 +36,15 @@ class InventoryItem(models.Model):
     class Meta:
         ordering = ["name"]
 
+    def save(self, *args, **kwargs):
+        is_new = self._state.adding
+        super().save(*args, **kwargs)
+        if is_new and not self.sku:
+            self.sku = f"ITEM-{self.pk:05d}"
+            super().save(update_fields=["sku"])
+
     def __str__(self):
-        return f"{self.sku} {self.name}"
+        return self.name
 
 
 class StockMovement(models.Model):
@@ -57,4 +76,4 @@ class StockMovement(models.Model):
         ordering = ["-created_at", "-id"]
 
     def __str__(self):
-        return f"{self.item.sku} {self.qty} @ {self.unit_cost} ({self.movement_type})"
+        return f"{self.item.name} {self.qty} @ {self.unit_cost} ({self.movement_type})"

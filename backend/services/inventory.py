@@ -50,7 +50,7 @@ def record_stock_movement(
         new_qty = item.qty_on_hand + qty
         if new_qty < 0:
             raise InsufficientStockError(
-                f"{item.sku}: cannot remove {-qty} units, only {item.qty_on_hand} on hand"
+                f"{item.name}: cannot remove {-qty} units, only {item.qty_on_hand} on hand"
             )
         item.qty_on_hand = new_qty
 

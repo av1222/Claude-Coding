@@ -8,11 +8,14 @@ class InventoryItemSerializer(serializers.ModelSerializer):
         model = InventoryItem
         fields = [
             "id",
-            "sku",
             "name",
             "description",
+            "generation",
+            "cpu",
+            "config",
             "unit",
             "reorder_level",
+            "selling_price",
             "qty_on_hand",
             "avg_cost",
             "is_active",
@@ -21,14 +24,14 @@ class InventoryItemSerializer(serializers.ModelSerializer):
 
 
 class StockMovementSerializer(serializers.ModelSerializer):
-    item_sku = serializers.CharField(source="item.sku", read_only=True)
+    item_name = serializers.CharField(source="item.name", read_only=True)
 
     class Meta:
         model = StockMovement
         fields = [
             "id",
             "item",
-            "item_sku",
+            "item_name",
             "qty",
             "unit_cost",
             "movement_type",

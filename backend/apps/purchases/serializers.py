@@ -7,11 +7,11 @@ from .models import PurchaseBill, PurchaseBillLine
 
 
 class PurchaseBillLineSerializer(serializers.ModelSerializer):
-    item_sku = serializers.CharField(source="item.sku", read_only=True)
+    item_name = serializers.CharField(source="item.name", read_only=True)
 
     class Meta:
         model = PurchaseBillLine
-        fields = ["id", "item", "item_sku", "qty", "unit_cost", "tax_rate"]
+        fields = ["id", "item", "item_name", "qty", "unit_cost", "tax_rate"]
 
 
 class PurchaseBillSerializer(serializers.ModelSerializer):

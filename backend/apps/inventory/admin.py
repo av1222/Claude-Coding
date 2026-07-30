@@ -5,8 +5,8 @@ from .models import InventoryItem, StockMovement
 
 @admin.register(InventoryItem)
 class InventoryItemAdmin(admin.ModelAdmin):
-    list_display = ("sku", "name", "unit", "qty_on_hand", "avg_cost", "reorder_level", "is_active")
-    search_fields = ("sku", "name")
+    list_display = ("name", "generation", "cpu", "selling_price", "qty_on_hand", "avg_cost", "is_active")
+    search_fields = ("name", "sku", "cpu", "generation")
     readonly_fields = ("qty_on_hand", "avg_cost")
 
 

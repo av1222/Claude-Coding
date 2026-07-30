@@ -155,7 +155,7 @@ export default function PurchasesPage() {
                     <option value="">Item</option>
                     {items.map((i) => (
                       <option key={i.id} value={i.id}>
-                        {i.sku}
+                        {i.name}
                       </option>
                     ))}
                   </select>

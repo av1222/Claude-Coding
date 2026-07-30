@@ -54,12 +54,11 @@ def export_stock_snapshot():
     except Exception:
         worksheet = spreadsheet.add_worksheet(title=STOCK_SNAPSHOT_TAB, rows=1000, cols=6)
 
-    items = InventoryItem.objects.filter(is_active=True).order_by("sku")
-    rows = [["SKU", "Name", "Unit", "Qty on hand", "Avg cost", "Value"]]
+    items = InventoryItem.objects.filter(is_active=True).order_by("name")
+    rows = [["Name", "Unit", "Qty on hand", "Avg cost", "Value"]]
     for item in items:
         rows.append(
             [
-                item.sku,
                 item.name,
                 item.unit,
                 str(item.qty_on_hand),
@@ -73,8 +72,8 @@ def export_stock_snapshot():
 
 
 def _read_bulk_update_rows():
-    """Reads the Bulk Update tab: expected columns SKU, New Qty. Returns raw
-    (row_number, sku, new_qty_raw) tuples — validation happens in preview()."""
+    """Reads the Bulk Update tab: expected columns Name, New Qty. Returns raw
+    (row_number, name, new_qty_raw) tuples — validation happens in preview()."""
     spreadsheet = _get_spreadsheet()
     worksheet = spreadsheet.worksheet(BULK_UPDATE_TAB)
     values = worksheet.get_all_values()
@@ -82,9 +81,9 @@ def _read_bulk_update_rows():
     for i, row in enumerate(values[1:], start=2):  # skip header row
         if not row or not row[0].strip():
             continue
-        sku = row[0].strip()
+        name = row[0].strip()
         new_qty_raw = row[1].strip() if len(row) > 1 else ""
-        rows.append((i, sku, new_qty_raw))
+        rows.append((i, name, new_qty_raw))
     return rows
 
 
@@ -92,29 +91,29 @@ def preview_bulk_import():
     """Validates the Bulk Update tab against current stock without writing
     anything — the diff shown to the user before they confirm."""
     raw_rows = _read_bulk_update_rows()
-    items_by_sku = {item.sku: item for item in InventoryItem.objects.all()}
+    items_by_name = {item.name: item for item in InventoryItem.objects.all()}
 
     diff = []
-    for row_number, sku, new_qty_raw in raw_rows:
-        item = items_by_sku.get(sku)
+    for row_number, name, new_qty_raw in raw_rows:
+        item = items_by_name.get(name)
         if item is None:
-            diff.append({"row": row_number, "sku": sku, "error": f"Unknown SKU '{sku}'"})
+            diff.append({"row": row_number, "name": name, "error": f"Unknown item '{name}'"})
             continue
         try:
             new_qty = Decimal(new_qty_raw)
         except InvalidOperation:
-            diff.append({"row": row_number, "sku": sku, "error": f"Invalid quantity '{new_qty_raw}'"})
+            diff.append({"row": row_number, "name": name, "error": f"Invalid quantity '{new_qty_raw}'"})
             continue
         delta = new_qty - item.qty_on_hand
         if item.qty_on_hand + delta < 0:
             diff.append(
-                {"row": row_number, "sku": sku, "error": f"Would take stock negative ({new_qty})"}
+                {"row": row_number, "name": name, "error": f"Would take stock negative ({new_qty})"}
             )
             continue
         diff.append(
             {
                 "row": row_number,
-                "sku": sku,
+                "name": name,
                 "item_id": item.pk,
                 "current_qty": item.qty_on_hand,
                 "new_qty": new_qty,

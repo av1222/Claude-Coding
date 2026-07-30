@@ -65,17 +65,17 @@ def stock_valuation():
     """Current stock-on-hand valuation per item, at each item's running avg_cost."""
     items = []
     total_value = Decimal("0.00")
-    for item in InventoryItem.objects.filter(is_active=True).order_by("sku"):
+    for item in InventoryItem.objects.filter(is_active=True).order_by("name"):
         value = item.qty_on_hand * item.avg_cost
         total_value += value
         items.append(
             {
                 "id": item.pk,
-                "sku": item.sku,
                 "name": item.name,
                 "unit": item.unit,
                 "qty_on_hand": item.qty_on_hand,
                 "avg_cost": item.avg_cost,
+                "selling_price": item.selling_price,
                 "value": value,
             }
         )
