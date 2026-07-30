@@ -65,20 +65,20 @@ export default function SalesPage() {
     }
   }
 
-  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+  if (authLoading || !user) return <div className="p-8 text-neutral-500">Loading...</div>;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-neutral-950">
       <NavBar />
       <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Sales Invoices</h2>
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">Sales Invoices</h2>
           {loading ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-slate-500">
+                <tr className="border-b border-neutral-800 text-left text-neutral-500">
                   <th className="py-1">Invoice #</th>
                   <th className="py-1">Date</th>
                   <th className="py-1">Customer</th>
@@ -88,7 +88,7 @@ export default function SalesPage() {
               </thead>
               <tbody>
                 {invoices.map((inv) => (
-                  <tr key={inv.id} className="border-b border-slate-50">
+                  <tr key={inv.id} className="border-b border-neutral-900">
                     <td className="py-1">{inv.invoice_number}</td>
                     <td className="py-1">{inv.date}</td>
                     <td className="py-1">{inv.customer_name}</td>
@@ -101,15 +101,15 @@ export default function SalesPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Create Sales Invoice</h2>
-          {error && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">Create Sales Invoice</h2>
+          {error && <div className="mb-3 rounded bg-red-950 px-3 py-2 text-sm text-red-400">{error}</div>}
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Customer</span>
+                <span className="mb-1 block text-neutral-400">Customer</span>
                 <select
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={customer}
                   onChange={(e) => setCustomer(Number(e.target.value))}
                   required
@@ -123,10 +123,10 @@ export default function SalesPage() {
                 </select>
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Date</span>
+                <span className="mb-1 block text-neutral-400">Date</span>
                 <input
                   type="date"
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   required
@@ -135,11 +135,11 @@ export default function SalesPage() {
             </div>
 
             <div className="space-y-2">
-              <span className="block text-sm text-slate-600">Line items</span>
+              <span className="block text-sm text-neutral-400">Line items</span>
               {lines.map((line, idx) => (
                 <div key={idx} className="grid grid-cols-4 gap-2">
                   <select
-                    className="col-span-2 rounded border border-slate-300 px-2 py-1.5 text-sm"
+                    className="col-span-2 rounded border border-neutral-700 px-2 py-1.5 text-sm"
                     value={line.item || ""}
                     onChange={(e) => updateLine(idx, { item: Number(e.target.value) })}
                   >
@@ -151,19 +151,19 @@ export default function SalesPage() {
                     ))}
                   </select>
                   <input
-                    className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                    className="rounded border border-neutral-700 px-2 py-1.5 text-sm"
                     placeholder="Qty"
                     value={line.qty}
                     onChange={(e) => updateLine(idx, { qty: e.target.value })}
                   />
                   <input
-                    className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                    className="rounded border border-neutral-700 px-2 py-1.5 text-sm"
                     placeholder="Unit price"
                     value={line.unit_price}
                     onChange={(e) => updateLine(idx, { unit_price: e.target.value })}
                   />
                   <input
-                    className="col-span-4 rounded border border-slate-300 px-2 py-1.5 text-sm"
+                    className="col-span-4 rounded border border-neutral-700 px-2 py-1.5 text-sm"
                     placeholder="Tax rate % (e.g. 18)"
                     value={line.tax_rate}
                     onChange={(e) => updateLine(idx, { tax_rate: e.target.value })}
@@ -173,13 +173,13 @@ export default function SalesPage() {
               <button
                 type="button"
                 onClick={() => setLines((prev) => [...prev, { ...emptyLine }])}
-                className="text-sm text-slate-600 underline"
+                className="text-sm text-neutral-400 underline"
               >
                 + Add line
               </button>
             </div>
 
-            <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+            <button type="submit" className="rounded bg-neon px-4 py-2 text-sm font-medium text-black">
               Post Invoice
             </button>
           </form>

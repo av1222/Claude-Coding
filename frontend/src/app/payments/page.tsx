@@ -113,23 +113,23 @@ export default function PaymentsPage() {
     }
   }
 
-  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+  if (authLoading || !user) return <div className="p-8 text-neutral-500">Loading...</div>;
 
   const selectedBalance = balances.find((b) => b.party_id === party);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-neutral-950">
       <NavBar />
       <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-3">
         <div className="space-y-6">
-          <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-slate-900">Payments</h2>
+          <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+            <h2 className="mb-3 font-medium text-neutral-100">Payments</h2>
             {loading ? (
-              <p className="text-sm text-slate-500">Loading...</p>
+              <p className="text-sm text-neutral-500">Loading...</p>
             ) : (
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <tr className="border-b border-neutral-800 text-left text-neutral-500">
                     <th className="py-1">Date</th>
                     <th className="py-1">Dir</th>
                     <th className="py-1">Party</th>
@@ -139,7 +139,7 @@ export default function PaymentsPage() {
                 </thead>
                 <tbody>
                   {payments.map((p) => (
-                    <tr key={p.id} className="border-b border-slate-50">
+                    <tr key={p.id} className="border-b border-neutral-900">
                       <td className="py-1">{p.date}</td>
                       <td className="py-1 uppercase">{p.direction}</td>
                       <td className="py-1">{p.party_name}</td>
@@ -152,12 +152,12 @@ export default function PaymentsPage() {
             )}
           </section>
 
-          <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-slate-900">Bank / Cash Accounts</h2>
-            {bankError && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{bankError}</div>}
+          <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+            <h2 className="mb-3 font-medium text-neutral-100">Bank / Cash Accounts</h2>
+            {bankError && <div className="mb-3 rounded bg-red-950 px-3 py-2 text-sm text-red-400">{bankError}</div>}
             <table className="mb-4 w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-slate-500">
+                <tr className="border-b border-neutral-800 text-left text-neutral-500">
                   <th className="py-1">Name</th>
                   <th className="py-1">Bank</th>
                   <th className="py-1">Account #</th>
@@ -165,7 +165,7 @@ export default function PaymentsPage() {
               </thead>
               <tbody>
                 {banks.map((b) => (
-                  <tr key={b.id} className="border-b border-slate-50">
+                  <tr key={b.id} className="border-b border-neutral-900">
                     <td className="py-1">{b.name}</td>
                     <td className="py-1">{b.bank_name}</td>
                     <td className="py-1">{b.account_number}</td>
@@ -175,27 +175,27 @@ export default function PaymentsPage() {
             </table>
             <form onSubmit={handleAddBank} className="grid grid-cols-3 gap-2">
               <input
-                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                className="rounded border border-neutral-700 px-2 py-1.5 text-sm"
                 placeholder="Name (e.g. HDFC Current A/C)"
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
                 required
               />
               <input
-                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                className="rounded border border-neutral-700 px-2 py-1.5 text-sm"
                 placeholder="Bank name"
                 value={bankBankName}
                 onChange={(e) => setBankBankName(e.target.value)}
               />
               <input
-                className="rounded border border-slate-300 px-2 py-1.5 text-sm"
+                className="rounded border border-neutral-700 px-2 py-1.5 text-sm"
                 placeholder="Account number"
                 value={bankAccountNumber}
                 onChange={(e) => setBankAccountNumber(e.target.value)}
               />
               <button
                 type="submit"
-                className="col-span-3 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+                className="col-span-3 rounded bg-neon px-4 py-2 text-sm font-medium text-black"
               >
                 Add Bank/Cash Account
               </button>
@@ -203,15 +203,15 @@ export default function PaymentsPage() {
           </section>
         </div>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Record Payment</h2>
-          {error && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">Record Payment</h2>
+          {error && <div className="mb-3 rounded bg-red-950 px-3 py-2 text-sm text-red-400">{error}</div>}
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Direction</span>
+                <span className="mb-1 block text-neutral-400">Direction</span>
                 <select
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={direction}
                   onChange={(e) => setDirection(e.target.value as "in" | "out")}
                 >
@@ -220,10 +220,10 @@ export default function PaymentsPage() {
                 </select>
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Date</span>
+                <span className="mb-1 block text-neutral-400">Date</span>
                 <input
                   type="date"
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   required
@@ -231,9 +231,9 @@ export default function PaymentsPage() {
               </label>
             </div>
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Party</span>
+              <span className="mb-1 block text-neutral-400">Party</span>
               <select
-                className="w-full rounded border border-slate-300 px-3 py-2"
+                className="w-full rounded border border-neutral-700 px-3 py-2"
                 value={party}
                 onChange={(e) => setParty(Number(e.target.value))}
                 required
@@ -246,16 +246,16 @@ export default function PaymentsPage() {
                 ))}
               </select>
               {selectedBalance && (
-                <span className="mt-1 block text-xs text-slate-500">
+                <span className="mt-1 block text-xs text-neutral-500">
                   Receivable: <span className="font-mono">{selectedBalance.receivable}</span> · Payable:{" "}
                   <span className="font-mono">{selectedBalance.payable}</span>
                 </span>
               )}
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Bank / cash account</span>
+              <span className="mb-1 block text-neutral-400">Bank / cash account</span>
               <select
-                className="w-full rounded border border-slate-300 px-3 py-2"
+                className="w-full rounded border border-neutral-700 px-3 py-2"
                 value={bankAccount}
                 onChange={(e) => setBankAccount(Number(e.target.value))}
                 required
@@ -269,29 +269,29 @@ export default function PaymentsPage() {
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Amount</span>
+              <span className="mb-1 block text-neutral-400">Amount</span>
               <input
-                className="w-full rounded border border-slate-300 px-3 py-2"
+                className="w-full rounded border border-neutral-700 px-3 py-2"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 required
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">Reference (UTR / cheque no.)</span>
+              <span className="mb-1 block text-neutral-400">Reference (UTR / cheque no.)</span>
               <input
-                className="w-full rounded border border-slate-300 px-3 py-2"
+                className="w-full rounded border border-neutral-700 px-3 py-2"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block text-slate-600">
+              <span className="mb-1 block text-neutral-400">
                 Allocate against ({direction === "in" ? "invoice" : "bill"}) — optional, leave blank for
                 on-account advance
               </span>
               <select
-                className="w-full rounded border border-slate-300 px-3 py-2"
+                className="w-full rounded border border-neutral-700 px-3 py-2"
                 value={allocateTo}
                 onChange={(e) => setAllocateTo(Number(e.target.value))}
               >
@@ -303,27 +303,27 @@ export default function PaymentsPage() {
                 ))}
               </select>
             </label>
-            <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+            <button type="submit" className="rounded bg-neon px-4 py-2 text-sm font-medium text-black">
               Record Payment
             </button>
           </form>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Party Balances</h2>
-          <p className="mb-3 text-xs text-slate-500">
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">Party Balances</h2>
+          <p className="mb-3 text-xs text-neutral-500">
             Total receivable:{" "}
-            <span className="font-mono text-slate-700">
+            <span className="font-mono text-neutral-300">
               {balances.reduce((s, b) => s + Number(b.receivable), 0).toFixed(2)}
             </span>{" "}
             · Total payable:{" "}
-            <span className="font-mono text-slate-700">
+            <span className="font-mono text-neutral-300">
               {balances.reduce((s, b) => s + Number(b.payable), 0).toFixed(2)}
             </span>
           </p>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-slate-500">
+              <tr className="border-b border-neutral-800 text-left text-neutral-500">
                 <th className="py-1">Party</th>
                 <th className="py-1 text-right">Receivable</th>
                 <th className="py-1 text-right">Payable</th>
@@ -331,7 +331,7 @@ export default function PaymentsPage() {
             </thead>
             <tbody>
               {balances.map((b) => (
-                <tr key={b.party_id} className="border-b border-slate-50">
+                <tr key={b.party_id} className="border-b border-neutral-900">
                   <td className="py-1">{b.name}</td>
                   <td className="py-1 text-right font-mono">
                     {Number(b.receivable) !== 0 ? b.receivable : ""}

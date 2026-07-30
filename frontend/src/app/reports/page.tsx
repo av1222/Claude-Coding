@@ -35,41 +35,41 @@ export default function ReportsPage() {
     fetchPartyBalances().then(setPartyBalances);
   }, [user]);
 
-  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+  if (authLoading || !user) return <div className="p-8 text-neutral-500">Loading...</div>;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-neutral-950">
       <NavBar />
       <main className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">Profit &amp; Loss (all-time to today)</h2>
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">Profit &amp; Loss (all-time to today)</h2>
           {!pl ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Income</p>
+              <p className="mb-1 text-xs font-semibold uppercase text-neutral-500">Income</p>
               {pl.income.map((row) => (
                 <div key={row.code} className="flex justify-between text-sm">
                   <span>{row.name}</span>
                   <span className="font-mono">{row.amount}</span>
                 </div>
               ))}
-              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+              <div className="mb-2 flex justify-between border-t border-neutral-800 pt-1 text-sm font-medium">
                 <span>Total income</span>
                 <span className="font-mono">{pl.income_total}</span>
               </div>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Expenses</p>
+              <p className="mb-1 text-xs font-semibold uppercase text-neutral-500">Expenses</p>
               {pl.expenses.map((row) => (
                 <div key={row.code} className="flex justify-between text-sm">
                   <span>{row.name}</span>
                   <span className="font-mono">{row.amount}</span>
                 </div>
               ))}
-              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+              <div className="mb-2 flex justify-between border-t border-neutral-800 pt-1 text-sm font-medium">
                 <span>Total expenses</span>
                 <span className="font-mono">{pl.expense_total}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-300 pt-2 text-sm font-semibold">
+              <div className="flex justify-between border-t border-neutral-700 pt-2 text-sm font-semibold">
                 <span>Net profit</span>
                 <span className="font-mono">{pl.net_profit}</span>
               </div>
@@ -77,13 +77,13 @@ export default function ReportsPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 font-medium text-slate-900">
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+          <h2 className="mb-3 font-medium text-neutral-100">
             Balance Sheet (as of {bs?.as_of ?? "..."})
             {bs && (
               <span
                 className={`ml-2 rounded px-2 py-0.5 text-xs ${
-                  bs.balanced ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                  bs.balanced ? "bg-neon/15 text-neon" : "bg-red-950 text-red-400"
                 }`}
               >
                 {bs.balanced ? "Balanced" : "NOT balanced"}
@@ -91,32 +91,32 @@ export default function ReportsPage() {
             )}
           </h2>
           {!bs ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Assets</p>
+              <p className="mb-1 text-xs font-semibold uppercase text-neutral-500">Assets</p>
               {bs.assets.map((row) => (
                 <div key={row.code} className="flex justify-between text-sm">
                   <span>{row.name}</span>
                   <span className="font-mono">{row.amount}</span>
                 </div>
               ))}
-              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm font-medium">
+              <div className="mb-2 flex justify-between border-t border-neutral-800 pt-1 text-sm font-medium">
                 <span>Total assets</span>
                 <span className="font-mono">{bs.assets_total}</span>
               </div>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Liabilities</p>
+              <p className="mb-1 text-xs font-semibold uppercase text-neutral-500">Liabilities</p>
               {bs.liabilities.map((row) => (
                 <div key={row.code} className="flex justify-between text-sm">
                   <span>{row.name}</span>
                   <span className="font-mono">{row.amount}</span>
                 </div>
               ))}
-              <div className="mb-2 flex justify-between border-t border-slate-200 pt-1 text-sm">
+              <div className="mb-2 flex justify-between border-t border-neutral-800 pt-1 text-sm">
                 <span>Total liabilities</span>
                 <span className="font-mono">{bs.liabilities_total}</span>
               </div>
-              <p className="mb-1 text-xs font-semibold uppercase text-slate-500">Equity</p>
+              <p className="mb-1 text-xs font-semibold uppercase text-neutral-500">Equity</p>
               {bs.equity.map((row) => (
                 <div key={row.code} className="flex justify-between text-sm">
                   <span>{row.name}</span>
@@ -127,7 +127,7 @@ export default function ReportsPage() {
                 <span>Retained earnings</span>
                 <span className="font-mono">{bs.retained_earnings}</span>
               </div>
-              <div className="flex justify-between border-t border-slate-300 pt-2 text-sm font-semibold">
+              <div className="flex justify-between border-t border-neutral-700 pt-2 text-sm font-semibold">
                 <span>Total liabilities + equity</span>
                 <span className="font-mono">{bs.total_liabilities_and_equity}</span>
               </div>
@@ -135,15 +135,15 @@ export default function ReportsPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
-          <h2 className="mb-3 font-medium text-slate-900">Stock Valuation</h2>
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 lg:col-span-2">
+          <h2 className="mb-3 font-medium text-neutral-100">Stock Valuation</h2>
           {!valuation ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <tr className="border-b border-neutral-800 text-left text-neutral-500">
                     <th className="py-1">SKU</th>
                     <th className="py-1">Name</th>
                     <th className="py-1 text-right">Qty</th>
@@ -153,7 +153,7 @@ export default function ReportsPage() {
                 </thead>
                 <tbody>
                   {valuation.items.map((item) => (
-                    <tr key={item.id} className="border-b border-slate-50">
+                    <tr key={item.id} className="border-b border-neutral-900">
                       <td className="py-1">{item.sku}</td>
                       <td className="py-1">{item.name}</td>
                       <td className="py-1 text-right font-mono">{item.qty_on_hand}</td>
@@ -163,36 +163,36 @@ export default function ReportsPage() {
                   ))}
                 </tbody>
               </table>
-              <p className="mt-3 text-sm font-medium text-slate-700">
+              <p className="mt-3 text-sm font-medium text-neutral-300">
                 Total stock value: <span className="font-mono">{valuation.total_value}</span>
               </p>
             </>
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
-          <h2 className="mb-1 font-medium text-slate-900">Payables &amp; Receivables — Current Balances</h2>
-          <p className="mb-3 text-xs text-slate-500">
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 lg:col-span-2">
+          <h2 className="mb-1 font-medium text-neutral-100">Payables &amp; Receivables — Current Balances</h2>
+          <p className="mb-3 text-xs text-neutral-500">
             Every party&apos;s true current balance straight from the ledger — includes opening balances and
             journal entries, not just invoices/bills (see the age-bucketed sections below for that).
           </p>
           {!partyBalances ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <>
               <div className="mb-3 grid grid-cols-2 gap-2 text-sm">
-                <div className="rounded border border-slate-200 p-2 text-center">
-                  <div className="text-xs text-slate-500">Total receivable</div>
-                  <div className="font-mono text-slate-800">{partyBalances.total_receivable}</div>
+                <div className="rounded border border-neutral-800 p-2 text-center">
+                  <div className="text-xs text-neutral-500">Total receivable</div>
+                  <div className="font-mono text-neutral-200">{partyBalances.total_receivable}</div>
                 </div>
-                <div className="rounded border border-slate-200 p-2 text-center">
-                  <div className="text-xs text-slate-500">Total payable</div>
-                  <div className="font-mono text-slate-800">{partyBalances.total_payable}</div>
+                <div className="rounded border border-neutral-800 p-2 text-center">
+                  <div className="text-xs text-neutral-500">Total payable</div>
+                  <div className="font-mono text-neutral-200">{partyBalances.total_payable}</div>
                 </div>
               </div>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-left text-slate-500">
+                  <tr className="border-b border-neutral-800 text-left text-neutral-500">
                     <th className="py-1">Party</th>
                     <th className="py-1">Type</th>
                     <th className="py-1 text-right">Receivable</th>
@@ -201,7 +201,7 @@ export default function ReportsPage() {
                 </thead>
                 <tbody>
                   {partyBalances.rows.map((row) => (
-                    <tr key={row.party_id} className="border-b border-slate-50">
+                    <tr key={row.party_id} className="border-b border-neutral-900">
                       <td className="py-1">{row.name}</td>
                       <td className="py-1 capitalize">{row.party_type}</td>
                       <td className="py-1 text-right font-mono">
@@ -227,23 +227,23 @@ export default function ReportsPage() {
 
 function AgingSection({ title, report }: { title: string; report: AgingReport | null }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
-      <h2 className="mb-3 font-medium text-slate-900">{title}</h2>
+    <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+      <h2 className="mb-3 font-medium text-neutral-100">{title}</h2>
       {!report ? (
-        <p className="text-sm text-slate-500">Loading...</p>
+        <p className="text-sm text-neutral-500">Loading...</p>
       ) : (
         <>
           <div className="mb-3 grid grid-cols-4 gap-2 text-xs">
             {Object.entries(report.buckets).map(([bucket, amount]) => (
-              <div key={bucket} className="rounded border border-slate-200 p-2 text-center">
-                <div className="text-slate-500">{bucket}d</div>
-                <div className="font-mono text-slate-800">{amount}</div>
+              <div key={bucket} className="rounded border border-neutral-800 p-2 text-center">
+                <div className="text-neutral-500">{bucket}d</div>
+                <div className="font-mono text-neutral-200">{amount}</div>
               </div>
             ))}
           </div>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-left text-slate-500">
+              <tr className="border-b border-neutral-800 text-left text-neutral-500">
                 <th className="py-1">#</th>
                 <th className="py-1">Party</th>
                 <th className="py-1 text-right">Outstanding</th>
@@ -252,7 +252,7 @@ function AgingSection({ title, report }: { title: string; report: AgingReport | 
             </thead>
             <tbody>
               {report.rows.map((row) => (
-                <tr key={row.id} className="border-b border-slate-50">
+                <tr key={row.id} className="border-b border-neutral-900">
                   <td className="py-1">{row.number}</td>
                   <td className="py-1">{row.party}</td>
                   <td className="py-1 text-right font-mono">{row.outstanding}</td>
@@ -261,7 +261,7 @@ function AgingSection({ title, report }: { title: string; report: AgingReport | 
               ))}
             </tbody>
           </table>
-          <p className="mt-3 text-sm font-medium text-slate-700">
+          <p className="mt-3 text-sm font-medium text-neutral-300">
             Total outstanding: <span className="font-mono">{report.total_outstanding}</span>
           </p>
         </>
