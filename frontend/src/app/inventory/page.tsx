@@ -226,16 +226,15 @@ export default function InventoryPage() {
                       Name{sortArrow("name")}
                     </th>
                     <th className="py-1">Description</th>
-                    <th className="py-1">Gen</th>
                     <th className="py-1">CPU</th>
+                    <th className="py-1">Gen</th>
                     <th className="py-1">Config</th>
-                    <th className="cursor-pointer select-none py-1 text-right" onClick={() => toggleSort("price")}>
-                      Price{sortArrow("price")}
-                    </th>
                     <th className="cursor-pointer select-none py-1 text-right" onClick={() => toggleSort("qty")}>
                       Qty{sortArrow("qty")}
                     </th>
-                    <th className="py-1 text-right">Avg cost</th>
+                    <th className="cursor-pointer select-none py-1 text-right" onClick={() => toggleSort("price")}>
+                      Price{sortArrow("price")}
+                    </th>
                     <th className="py-1"></th>
                   </tr>
                 </thead>
@@ -246,10 +245,9 @@ export default function InventoryPage() {
                       <td className="max-w-[16rem] truncate py-1 text-neutral-400" title={item.description}>
                         {item.description}
                       </td>
-                      <td className="py-1">{item.generation}</td>
                       <td className="py-1">{item.cpu}</td>
+                      <td className="py-1">{item.generation}</td>
                       <td className="py-1">{item.config}</td>
-                      <td className="py-1 text-right font-mono">{item.selling_price}</td>
                       <td
                         className={`py-1 text-right font-mono ${
                           Number(item.qty_on_hand) <= 0 ? "text-red-400" : ""
@@ -257,7 +255,7 @@ export default function InventoryPage() {
                       >
                         {item.qty_on_hand}
                       </td>
-                      <td className="py-1 text-right font-mono">{item.avg_cost}</td>
+                      <td className="py-1 text-right font-mono">{item.selling_price}</td>
                       <td className="py-1 text-right">
                         <button
                           onClick={() => startEdit(item)}
@@ -300,21 +298,21 @@ export default function InventoryPage() {
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block text-sm">
-                  <span className="mb-1 block text-neutral-400">Generation</span>
-                  <input
-                    className="w-full rounded border border-neutral-700 px-3 py-2"
-                    value={generation}
-                    onChange={(e) => setGeneration(e.target.value)}
-                    placeholder="e.g. 10th Gen"
-                  />
-                </label>
-                <label className="block text-sm">
                   <span className="mb-1 block text-neutral-400">CPU</span>
                   <input
                     className="w-full rounded border border-neutral-700 px-3 py-2"
                     value={cpu}
                     onChange={(e) => setCpu(e.target.value)}
                     placeholder="e.g. i5"
+                  />
+                </label>
+                <label className="block text-sm">
+                  <span className="mb-1 block text-neutral-400">Generation</span>
+                  <input
+                    className="w-full rounded border border-neutral-700 px-3 py-2"
+                    value={generation}
+                    onChange={(e) => setGeneration(e.target.value)}
+                    placeholder="e.g. 10th Gen"
                   />
                 </label>
               </div>
