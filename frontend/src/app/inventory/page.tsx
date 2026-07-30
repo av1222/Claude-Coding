@@ -138,20 +138,20 @@ export default function InventoryPage() {
     }
   }
 
-  if (authLoading || !user) return <div className="p-8 text-slate-500">Loading...</div>;
+  if (authLoading || !user) return <div className="p-8 text-neutral-500">Loading...</div>;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-neutral-950">
       <NavBar />
       <main className="grid grid-cols-1 gap-6 p-6 md:grid-cols-3">
-        <section className="rounded-lg border border-slate-200 bg-white p-4 md:col-span-2">
-          <h2 className="mb-3 font-medium text-slate-900">Inventory Items</h2>
+        <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4 md:col-span-2">
+          <h2 className="mb-3 font-medium text-neutral-100">Inventory Items</h2>
           {loading ? (
-            <p className="text-sm text-slate-500">Loading...</p>
+            <p className="text-sm text-neutral-500">Loading...</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-slate-500">
+                <tr className="border-b border-neutral-800 text-left text-neutral-500">
                   <th className="py-1">SKU</th>
                   <th className="py-1">Name</th>
                   <th className="py-1">Unit</th>
@@ -162,7 +162,7 @@ export default function InventoryPage() {
               </thead>
               <tbody>
                 {items.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-50">
+                  <tr key={item.id} className="border-b border-neutral-900">
                     <td className="py-1">{item.sku}</td>
                     <td className="py-1">{item.name}</td>
                     <td className="py-1">{item.unit}</td>
@@ -171,7 +171,7 @@ export default function InventoryPage() {
                     <td className="py-1 text-right">
                       <button
                         onClick={() => startEdit(item)}
-                        className="text-xs text-slate-600 underline hover:text-slate-900"
+                        className="text-xs text-neutral-400 underline hover:text-neutral-100"
                       >
                         Edit
                       </button>
@@ -184,32 +184,32 @@ export default function InventoryPage() {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-slate-900">{editingId ? "Edit Item" : "Add Item"}</h2>
-            {error && <div className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+          <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+            <h2 className="mb-3 font-medium text-neutral-100">{editingId ? "Edit Item" : "Add Item"}</h2>
+            {error && <div className="mb-3 rounded bg-red-950 px-3 py-2 text-sm text-red-400">{error}</div>}
             <form onSubmit={handleSubmitItem} className="space-y-3">
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">SKU</span>
+                <span className="mb-1 block text-neutral-400">SKU</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={sku}
                   onChange={(e) => setSku(e.target.value)}
                   required
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Name</span>
+                <span className="mb-1 block text-neutral-400">Name</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Description</span>
+                <span className="mb-1 block text-neutral-400">Description</span>
                 <textarea
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -217,22 +217,22 @@ export default function InventoryPage() {
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Unit</span>
+                <span className="mb-1 block text-neutral-400">Unit</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
                 />
               </label>
               <div className="flex gap-2">
-                <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+                <button type="submit" className="rounded bg-neon px-4 py-2 text-sm font-medium text-black">
                   {editingId ? "Save Changes" : "Add Item"}
                 </button>
                 {editingId && (
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="rounded border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    className="rounded border border-neutral-700 px-4 py-2 text-sm text-neutral-300 hover:bg-neutral-950"
                   >
                     Cancel
                   </button>
@@ -241,13 +241,13 @@ export default function InventoryPage() {
             </form>
           </section>
 
-          <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-3 font-medium text-slate-900">Record Opening Stock</h2>
+          <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+            <h2 className="mb-3 font-medium text-neutral-100">Record Opening Stock</h2>
             <form onSubmit={handleOpeningStock} className="space-y-3">
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Item</span>
+                <span className="mb-1 block text-neutral-400">Item</span>
                 <select
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={movementItem}
                   onChange={(e) => setMovementItem(Number(e.target.value))}
                   required
@@ -261,53 +261,53 @@ export default function InventoryPage() {
                 </select>
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Quantity</span>
+                <span className="mb-1 block text-neutral-400">Quantity</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={movementQty}
                   onChange={(e) => setMovementQty(e.target.value)}
                   required
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Unit cost</span>
+                <span className="mb-1 block text-neutral-400">Unit cost</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={movementCost}
                   onChange={(e) => setMovementCost(e.target.value)}
                   required
                 />
               </label>
               <label className="block text-sm">
-                <span className="mb-1 block text-slate-600">Note</span>
+                <span className="mb-1 block text-neutral-400">Note</span>
                 <input
-                  className="w-full rounded border border-slate-300 px-3 py-2"
+                  className="w-full rounded border border-neutral-700 px-3 py-2"
                   value={movementNote}
                   onChange={(e) => setMovementNote(e.target.value)}
                 />
               </label>
-              <button type="submit" className="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white">
+              <button type="submit" className="rounded bg-neon px-4 py-2 text-sm font-medium text-black">
                 Record
               </button>
             </form>
           </section>
 
           {isOwner && (
-            <section className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-3 font-medium text-slate-900">Google Sheets Sync</h2>
+            <section className="rounded-lg border border-neutral-800 bg-neutral-900 p-4">
+              <h2 className="mb-3 font-medium text-neutral-100">Google Sheets Sync</h2>
               {sheetsMessage && (
-                <div className="mb-3 rounded bg-slate-50 px-3 py-2 text-sm text-slate-700">{sheetsMessage}</div>
+                <div className="mb-3 rounded bg-neutral-950 px-3 py-2 text-sm text-neutral-300">{sheetsMessage}</div>
               )}
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleExport}
-                  className="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+                  className="rounded border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-950"
                 >
                   Sync now (export)
                 </button>
                 <button
                   onClick={handlePreviewImport}
-                  className="rounded border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+                  className="rounded border border-neutral-700 px-3 py-1.5 text-sm hover:bg-neutral-950"
                 >
                   Preview import
                 </button>
@@ -316,7 +316,7 @@ export default function InventoryPage() {
                 <div className="mt-3">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 text-left text-slate-500">
+                      <tr className="border-b border-neutral-800 text-left text-neutral-500">
                         <th className="py-1">Row</th>
                         <th className="py-1">SKU</th>
                         <th className="py-1 text-right">Current</th>
@@ -327,13 +327,13 @@ export default function InventoryPage() {
                     </thead>
                     <tbody>
                       {sheetsDiff.map((row) => (
-                        <tr key={row.row} className={`border-b border-slate-50 ${row.error ? "bg-red-50" : ""}`}>
+                        <tr key={row.row} className={`border-b border-neutral-900 ${row.error ? "bg-red-950" : ""}`}>
                           <td className="py-1">{row.row}</td>
                           <td className="py-1">{row.sku}</td>
                           <td className="py-1 text-right font-mono">{row.current_qty ?? "—"}</td>
                           <td className="py-1 text-right font-mono">{row.new_qty ?? "—"}</td>
                           <td className="py-1 text-right font-mono">{row.delta ?? "—"}</td>
-                          <td className="py-1 text-red-700">{row.error ?? ""}</td>
+                          <td className="py-1 text-red-400">{row.error ?? ""}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -341,7 +341,7 @@ export default function InventoryPage() {
                   <button
                     onClick={handleApplyImport}
                     disabled={sheetsDiff.some((r) => r.error)}
-                    className="mt-3 rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                    className="mt-3 rounded bg-neon px-4 py-2 text-sm font-medium text-black disabled:opacity-50"
                   >
                     Confirm & apply import
                   </button>

@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  /* The app UI is light-only (bg-slate-50/white cards, no dark variants built
-     yet) — pin color-scheme so the browser doesn't apply native dark-mode
-     styling to form controls, which was rendering input text invisible
-     (white-on-white) for anyone with OS/browser dark mode on. */
-  color-scheme: light;
+  /* Dark theme (aakashsystems.com-inspired): near-black + neon lime accent.
+     This is now the only theme — deliberately not following OS light/dark
+     preference, since the whole UI is designed around this palette. */
+  --background: #0b0d0e;
+  --foreground: #f0f0f0;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-neon: #a6ff4d;
+  --color-neon-dim: #7acf3a;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -26,6 +27,36 @@ body {
 input,
 select,
 textarea {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #171717;
+  color: #f0f0f0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #6b7280;
+}
+
+/* Nav tab glow — hover and selected states both get the neon treatment,
+   selected slightly stronger so the active tab stays visually distinct. */
+.nav-tab {
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease, text-shadow 150ms ease;
+}
+
+.nav-tab:hover {
+  color: #a6ff4d;
+  text-shadow: 0 0 8px rgba(166, 255, 77, 0.65);
+  background-color: rgba(166, 255, 77, 0.08);
+}
+
+.nav-tab-active {
+  color: #0b0d0e;
+  background-color: #a6ff4d;
+  box-shadow: 0 0 14px rgba(166, 255, 77, 0.55), 0 0 2px rgba(166, 255, 77, 0.8);
+  text-shadow: none;
+}
+
+.nav-tab-active:hover {
+  background-color: #a6ff4d;
+  color: #0b0d0e;
+  box-shadow: 0 0 18px rgba(166, 255, 77, 0.75), 0 0 3px rgba(166, 255, 77, 0.9);
 }

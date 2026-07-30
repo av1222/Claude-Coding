@@ -4,8 +4,8 @@
   "description": "CRM/ERP: ledgers, inventory, sales & purchases, reports",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0f172a",
+  "background_color": "#0b0d0e",
+  "theme_color": "#0b0d0e",
   "icons": [
     {
       "src": "/icon.svg",
