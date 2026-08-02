@@ -227,8 +227,8 @@ export default function InventoryPage() {
                     </th>
                     <th className="py-1">Description</th>
                     <th className="py-1">CPU</th>
-                    <th className="py-1">Gen</th>
-                    <th className="py-1">Config</th>
+                    <th className="hidden py-1 md:table-cell">Gen</th>
+                    <th className="hidden py-1 md:table-cell">Config</th>
                     <th className="cursor-pointer select-none py-1 text-right" onClick={() => toggleSort("qty")}>
                       Qty{sortArrow("qty")}
                     </th>
@@ -246,8 +246,8 @@ export default function InventoryPage() {
                         {item.description}
                       </td>
                       <td className="py-1">{item.cpu}</td>
-                      <td className="py-1">{item.generation}</td>
-                      <td className="py-1">{item.config}</td>
+                      <td className="hidden py-1 md:table-cell">{item.generation}</td>
+                      <td className="hidden py-1 md:table-cell">{item.config}</td>
                       <td
                         className={`py-1 text-right font-mono ${
                           Number(item.qty_on_hand) <= 0 ? "text-red-400" : ""
